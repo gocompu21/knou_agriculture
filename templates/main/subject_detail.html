@@ -2229,6 +2229,19 @@
 <script src="https://uicdn.toast.com/editor/3.2.2/i18n/ko-kr.js"></script>
 {% endif %}
 <script>
+    /* 페이지 안 탭 전환은 서버에 남지 않으므로 따로 알린다(사용현황 '조회' 칸).
+       실패해도 화면에는 아무 영향이 없게 결과를 기다리지 않는다. */
+    function logTabSwitch(tabName) {
+        try {
+            var fd = new FormData();
+            fd.append('tab', tabName);
+            fd.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+            var url = '{% url "main:subject_tab_log" subject.pk %}';
+            if (navigator.sendBeacon && navigator.sendBeacon(url, fd)) return;
+            fetch(url, { method: 'POST', body: fd, keepalive: true, credentials: 'same-origin' }).catch(function () {});
+        } catch (e) {}
+    }
+
     function switchTab(tabName) {
         // 쪽집게 정리는 서버가 ?tab=notes 로 열렸을 때만 파싱해 내려보낸다.
         // 다른 탭으로 들어와 여기로 옮기면 내용이 비어 있으므로 다시 불러온다.
@@ -2239,6 +2252,8 @@
                 return;
             }
         }
+        var curBtn = document.querySelector('.tab-btn.active');
+        if (!curBtn || curBtn.dataset.tab !== tabName) logTabSwitch(tabName);
         document.querySelectorAll('.tab-content').forEach(function (el) {
             el.classList.remove('active');
         });

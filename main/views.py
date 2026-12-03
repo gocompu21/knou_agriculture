@@ -400,6 +400,55 @@ def subject_list(request):
     return render(request, "main/subject_list.html", {"grades": grades, "favorite_ids": favorite_ids})
 
 
+TAB_SWITCH_PREFIX = "sw:"  # 페이지 안에서 탭을 바꾼 기록(SubjectViewLog.tab 앞머리)
+_TAB_RE = re.compile(r"^[a-z_]{1,16}$")
+
+# 사용현황 '조회' 칸의 탭 묶음 — (키, 짧은 이름, 긴 이름, 탭 값들). 방송대·기사 탭을 함께 묶는다.
+# 서버 분포(2026-12): notes 7.5천·textbook 4.4천 > latest > study > wrong > solve > mock ...
+VIEW_GROUPS = (
+    ("notes", "노트", "노트(쪽집게·교재·용어집)", ("notes", "textbook", "glossary")),
+    ("study", "학습", "기출학습", ("study",)),
+    ("solve", "풀기", "기출풀기", ("solve",)),
+    ("mock", "모의", "모의고사", ("mock",)),
+    ("wrong", "오답", "오답노트", ("wrong",)),
+    ("latest", "최신", "최신기출", ("latest",)),
+    ("materials", "자료", "자료실", ("materials",)),
+    ("etc", "기타", "기타(시험이력·잡초·질의응답)", ()),
+)
+_VIEW_GROUP_OF = {t: g[0] for g in VIEW_GROUPS for t in g[3]}
+
+
+@login_required
+@require_POST
+def subject_tab_log(request, pk):
+    """과목 페이지 안에서 탭을 바꾼 것을 SubjectViewLog 에 남긴다.
+
+    switchTab() 은 페이지를 다시 불러오지 않아(history.replaceState 만 한다)
+    첫 진입 탭밖에 기록되지 않았다. 마이그레이션 없이 tab 앞에 'sw:' 를 붙여
+    첫 진입과 구분한다. 같은 회원·과목·탭을 1분 안에 다시 누르면 건너뛴다.
+    응답은 늘 204 — 화면은 결과를 기다리지 않는다.
+    """
+    tab = (request.POST.get("tab") or "").strip()
+    if _TAB_RE.match(tab):
+        try:
+            from .models import SubjectViewLog
+            full = f"{TAB_SWITCH_PREFIX}{tab}"[:20]
+            dup = SubjectViewLog.objects.filter(
+                user=request.user, subject_id=pk, tab=full,
+                viewed_at__gte=timezone.now() - timedelta(minutes=1),
+            ).exists()
+            if not dup and Subject.objects.filter(pk=pk).exists():
+                ip = request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[0].strip() \
+                    or request.META.get("REMOTE_ADDR")
+                SubjectViewLog.objects.create(
+                    subject_id=pk, user=request.user, tab=full, ip=ip or None,
+                    user_agent=request.META.get("HTTP_USER_AGENT", "")[:300],
+                )
+        except Exception:
+            pass
+    return HttpResponse(status=204)
+
+
 @login_required
 def subject_detail(request, pk):
     subject = get_object_or_404(Subject, pk=pk)
@@ -2640,10 +2689,11 @@ def usage_stats(request):
             n=Count("id")
         ):
             bump(r["user_id"], "studylog", r["n"])
+    # 자료는 열람(view)과 인쇄(print)를 나눈다 — MaterialOpenLog.action
     for r in span(MaterialOpenLog.objects.all(), "opened_at").values(
-        "user_id"
+        "user_id", "action"
     ).annotate(n=Count("id")):
-        bump(r["user_id"], "pdf", r["n"])
+        bump(r["user_id"], "pdf_print" if r["action"] == "print" else "pdf", r["n"])
     for r in span(LoginLog.objects.all(), "logged_in_at").values("user_id").annotate(
         n=Count("id")
     ):
@@ -2653,23 +2703,37 @@ def usage_stats(request):
     # 풀이 0 인 회원 대부분이 실제로는 쪽집게 노트를 읽고 있었다(2026-12 조사).
     # 방송대 학습모드 진입(tab='studymode:<연도>')은 조회가 아니라 '학습' 칸에
     # 따로 센다 — 학습모드는 답을 눌러도 서버에 남는 게 없어 이 기록뿐이다.
+    # 탭은 묶음(VIEW_GROUPS)으로 나눠 센다. 'sw:<탭>' 은 페이지 안에서 탭을
+    # 바꾼 기록(subject_tab_log)이라 앞머리를 떼고 같은 묶음에 넣는다.
     from gisa.models import CertificationViewLog
     from exam.views import STUDY_MODE_TAB
+    view_by = {}  # uid → {묶음 키: 수}
+
+    def bump_view(uid, tab, n):
+        tab = tab or ""
+        if tab.startswith(TAB_SWITCH_PREFIX):
+            tab = tab[len(TAB_SWITCH_PREFIX):]
+            bump(uid, "views_sw", n)
+        key = _VIEW_GROUP_OF.get(tab, "etc")
+        d = view_by.setdefault(uid, {})
+        d[key] = d.get(key, 0) + n
+        bump(uid, "views", n)
+
     if app != "gisa":
         sv = span(SubjectViewLog.objects.all(), "viewed_at")
         for r in sv.exclude(tab__startswith=STUDY_MODE_TAB).values(
-            "user_id"
+            "user_id", "tab"
         ).annotate(n=Count("id")):
-            bump(r["user_id"], "views", r["n"])
+            bump_view(r["user_id"], r["tab"], r["n"])
         for r in sv.filter(tab__startswith=STUDY_MODE_TAB).values(
             "user_id"
         ).annotate(n=Count("id")):
             bump(r["user_id"], "studymode", r["n"])
     if app != "knou":
         for r in span(CertificationViewLog.objects.all(), "viewed_at").values(
-            "user_id"
+            "user_id", "tab"
         ).annotate(n=Count("id")):
-            bump(r["user_id"], "views", r["n"])
+            bump_view(r["user_id"], r["tab"], r["n"])
 
     # 마지막 활동 시각 (기간 안에서)
     # 로그인은 14일 세션이 유지되는 동안 다시 생기지 않는다 — 기간 전에 로그인한
@@ -2718,6 +2782,15 @@ def usage_stats(request):
             "study": a.get("study", 0),
             "studymode": a.get("studymode", 0),
             "views": a.get("views", 0),
+            # (이름, 수) — 0 이 아닌 묶음만, 묶음 순서대로
+            "view_parts": [
+                (short, full, view_by.get(u.pk, {}).get(key, 0))
+                for key, short, full, _t in VIEW_GROUPS
+                if view_by.get(u.pk, {}).get(key)
+            ],
+            "views_sw": a.get("views_sw", 0),
+            "views_open": a.get("views", 0) - a.get("views_sw", 0),
+            "pdf_print": a.get("pdf_print", 0),
             "exam": a.get("exam", 0),
             "mock": a.get("mock", 0),
             "wrong": a.get("wrong_retry", 0),
@@ -2733,7 +2806,7 @@ def usage_stats(request):
         k: sum(r[k] for r in rows)
         for k in ("solved", "correct", "knou", "gisa", "study", "exam",
                   "mock", "wrong", "sessions", "studylog", "pdf", "login",
-                  "studymode", "views")
+                  "studymode", "views", "pdf_print")
     }
     total["users"] = len(rows)
     total["rate"] = (

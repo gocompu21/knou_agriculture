@@ -11,6 +11,7 @@ urlpatterns = [
     path("mypage/favorite/<int:subject_id>/", views.favorite_toggle, name="favorite_toggle"),
     path("subjects/", views.subject_list, name="subject_list"),
     path("subjects/<int:pk>/", views.subject_detail, name="subject_detail"),
+    path("subjects/<int:pk>/tab-log/", views.subject_tab_log, name="subject_tab_log"),
     path("subjects/<int:pk>/notes/study/", views.notes_study, name="notes_study"),
     path("subjects/<int:pk>/notes/create/", views.note_create, name="note_create"),
     path("subjects/<int:pk>/api/note-questions/", views.api_note_questions, name="api_note_questions"),
