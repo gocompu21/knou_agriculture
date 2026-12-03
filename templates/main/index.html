@@ -229,7 +229,6 @@
             <div class="hero-cta">
                 {% if user.is_authenticated %}
                 <a class="btn btn-lime" href="{% url 'main:mypage' %}">내 학습 시작하기 &rarr;</a>
-                <a class="btn btn-ghost" href="{% url 'gisa:certification_list' %}">식물보호기사반</a>
                 {% else %}
                 <a class="btn btn-lime" href="{% url 'accounts:user_login' %}" onclick="var lc=document.getElementById('login-card'),nc=document.getElementById('notice-card');if(lc){event.preventDefault();lc.style.display='';if(nc)nc.style.display='none';document.getElementById('id_username').focus();lc.scrollIntoView({behavior:'smooth',block:'center'});}">로그인하고 시작하기 &rarr;</a>
                 <a class="btn btn-ghost" href="{% url 'accounts:user_signup' %}">회원가입</a>
