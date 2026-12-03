@@ -6,799 +6,238 @@
 {% block extra_css %}
 <style>
     /* ══════════════════════════════════════════════════════════
-       테마: 땅과 새싹
-       농학과답게 흙빛 바탕에 새싹 초록을 얹는다. HTML 구조는 그대로 두고
-       색과 질감만 바꾼다. 변수를 이 페이지에서만 덮어쓰므로 다른 화면은
-       종전 색을 그대로 쓴다.
+       새 디자인: "학습 루프" 중심
+       깊은 청록 잉크 + 라임 형광펜 + 호박색. 첫 화면에서 기출 풀이 → 채점 →
+       오답 저장 → 재풀이 순환이 보이게 한다. 변수는 .home 안에서만 쓴다
+       (base.html 머리띠·푸터는 종전 색 그대로).
        ══════════════════════════════════════════════════════════ */
-    :root {
-        --forest: #3f6212;        /* 올리브 그린 — 제목과 강조 */
-        --forest-dark: #2f4a0d;
-        --leaf: #65a30d;          /* 새싹 — 불렛과 작은 표시 */
-        --accent: #b45309;        /* 황갈색 — 포인트 */
-        --muted: #7c7259;         /* 흙빛이 도는 회색 — 보조 글 */
-        --line: #ddd6c4;          /* 테두리 */
-        --paper: #f7f4ed;         /* 바탕 */
+    .home {
+        --ink: #0b2a2a;
+        --ink-2: #123a38;
+        --teal: #0f766e;
+        --lime: #c6f24e;
+        --amber: #f59e0b;
+        --coral: #e5533d;
+        --text: #17302e;
+        --sub: #5d7673;
+        --bg: #f3f6f2;
+        --card: #ffffff;
+        --line: #dbe5e1;
+        padding-bottom: 40px;
     }
-
-    /* 바탕을 따뜻한 모래빛으로. 위쪽에 옅은 햇빛, 아래로 갈수록 흙빛이 짙어진다. */
-    body {
-        background:
-            radial-gradient(circle at 12% 8%, #fdf9ee 0%, transparent 38%),
-            radial-gradient(circle at 88% 2%, #f2f0e2 0%, transparent 42%),
-            linear-gradient(150deg, #faf7f0 0%, #f2eee2 100%) !important;
-    }
-
-    /* 머리띠도 같은 결로 */
-    .site-header { background: rgba(253, 251, 245, 0.92) !important; }
-
-    /* ══════════ 전체 사용현황 띠 ══════════ */
-    .site-stats { margin-top: 18px; display: grid; gap: 0;
-        grid-template-columns: repeat(6, 1fr); background: #fffdf8;
-        border: 1px solid #e3dcca; border-radius: 14px; overflow: hidden; }
-    .site-stat { padding: 16px 20px; border-left: 1px solid #ede7d8; }
-    .site-stat:first-child { border-left: 0; }
-    .site-stat .v { display: block; font-size: 1.45rem; font-weight: 800; color: #3f4a16;
-        letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.2; }
-    .site-stat .v small { font-size: 0.6em; font-weight: 600; color: #7c7259; margin-left: 2px; }
-    .site-stat .l { display: block; margin-top: 4px; font-size: 0.8rem; color: #8a7f66; }
-    @media (max-width: 900px) {
-        .site-stats { grid-template-columns: repeat(3, 1fr); }
-        .site-stat:nth-child(4) { border-left: 0; }
-        .site-stat:nth-child(n+4) { border-top: 1px solid #ede7d8; }
-    }
-    @media (max-width: 480px) {
-        .site-stats { grid-template-columns: repeat(2, 1fr); margin-top: 12px; }
-        .site-stat { padding: 12px 14px; }
-        .site-stat .v { font-size: 1.2rem; }
-        .site-stat:nth-child(4) { border-left: 1px solid #ede7d8; }
-        .site-stat:nth-child(odd) { border-left: 0; }
-        .site-stat:nth-child(n+3) { border-top: 1px solid #ede7d8; }
-    }
+    .home * { text-indent: 0; }
+    .home [hidden] { display: none !important; }
 
     /* ══════════ Hero ══════════ */
-    .hero {
-        display: grid;
-        grid-template-columns: 1.2fr 0.8fr;
-        gap: 20px;
-        align-items: stretch;
-    }
+    .hero { margin-top: 18px; display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 18px; align-items: stretch; }
 
-    /* 흙에서 새싹으로 — 아래가 짙은 갈녹색, 위로 갈수록 밝은 올리브 */
-    .hero-left {
-        background: linear-gradient(160deg, #3f4a16 0%, #4d6118 48%, #6b8523 100%);
-        border-radius: 24px;
-        padding: 40px 36px;
-        color: #faf8ee;
-        position: relative;
-        overflow: hidden;
-        box-shadow: 0 16px 40px rgba(48, 42, 16, 0.28);
+    .hero-main {
+        background:
+            radial-gradient(circle at 92% 8%, rgba(198,242,78,.16) 0, transparent 40%),
+            linear-gradient(155deg, var(--ink) 0%, var(--ink-2) 100%);
+        color: #eaf6f2; border-radius: 26px; padding: 38px 36px 30px;
+        position: relative; overflow: hidden;
+        box-shadow: 0 18px 44px rgba(11,42,42,.28);
     }
+    .hero-kicker { display: inline-block; font-size: .78rem; font-weight: 700; letter-spacing: .03em;
+        color: var(--lime); border: 1px solid rgba(198,242,78,.4); padding: 6px 13px; border-radius: 999px; }
+    .hero-main h1 { margin-top: 16px; font-size: clamp(1.7rem, 3.6vw, 2.5rem); line-height: 1.25; letter-spacing: -.02em; font-weight: 800; }
+    .hero-main h1 em { font-style: normal; color: var(--ink); background: var(--lime); padding: 0 .22em; border-radius: 6px; }
+    .hero-main h1 sup { color: var(--amber); font-weight: 900; font-size: .75em; }
+    .hero-desc { margin-top: 14px; font-size: .96rem; line-height: 1.7; color: rgba(234,246,242,.8); max-width: 46ch; }
 
-    .hero-left::before {
-        content: "";
-        position: absolute;
-        right: -50px;
-        top: -50px;
-        width: 220px;
-        height: 220px;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.07);
-    }
+    /* 히어로 안의 학습 루프: 풀이 → 채점 → 오답 → 재풀이 → (다시 풀이) */
+    .loop-rail { margin-top: 26px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; position: relative; }
+    .loop-node { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: 16px;
+        padding: 14px 12px 14px; position: relative; }
+    .loop-node .n { display: inline-flex; width: 26px; height: 26px; border-radius: 50%; align-items: center; justify-content: center;
+        font-size: .8rem; font-weight: 800; background: var(--lime); color: var(--ink); }
+    .loop-node:nth-child(3) .n { background: var(--coral); color: #fff; }
+    .loop-node:nth-child(4) .n { background: var(--amber); color: var(--ink); }
+    .loop-node h4 { margin-top: 8px; font-size: .95rem; font-weight: 800; }
+    .loop-node p { margin-top: 4px; font-size: .78rem; line-height: 1.5; color: rgba(234,246,242,.72); }
+    .loop-node:not(:last-child)::after { content: "›"; position: absolute; right: -9px; top: 50%; transform: translateY(-50%);
+        font-size: 1.4rem; font-weight: 800; color: var(--lime); z-index: 1; }
+    .loop-return { margin-top: 10px; display: flex; align-items: center; gap: 8px; font-size: .78rem; color: var(--lime); font-weight: 700; }
+    .loop-return::before, .loop-return::after { content: ""; flex: 1; height: 0; border-top: 2px dashed rgba(198,242,78,.45); }
 
-    .hero-left::after {
-        content: "";
-        position: absolute;
-        left: -30px;
-        bottom: -60px;
-        width: 160px;
-        height: 160px;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.05);
-    }
+    .hero-cta { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 800; font-size: .92rem;
+        padding: 12px 22px; border-radius: 12px; border: 0; cursor: pointer; font-family: inherit;
+        transition: transform .15s, box-shadow .15s; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-lime { background: var(--lime); color: var(--ink); box-shadow: 0 6px 18px rgba(198,242,78,.3); }
+    .btn-ghost { background: transparent; color: #eaf6f2; border: 1.5px solid rgba(255,255,255,.35); }
+    .hero-who { margin-top: 16px; font-size: .78rem; color: rgba(234,246,242,.6); }
 
-    .hero-kicker {
-        display: inline-flex;
-        font-size: 0.78rem;
-        font-weight: 700;
-        background: rgba(255, 255, 255, 0.18);
-        padding: 7px 14px;
-        border-radius: 999px;
-        margin-bottom: 16px;
-        letter-spacing: 0.02em;
-    }
+    /* ── 오른쪽: 로그인 / 공지 ── */
+    .hero-side { display: flex; }
+    .login-card, .notice-card { width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+        box-shadow: 0 10px 28px rgba(11,42,42,.08); }
+    .login-card { padding: 28px 24px; }
+    .login-card h3 { font-size: 1.15rem; color: var(--ink); text-align: center; }
+    .login-sub { font-size: .82rem; color: var(--sub); text-align: center; margin: 4px 0 18px; }
+    .login-error { background: #fdeeea; color: #b4321f; font-size: .82rem; font-weight: 700; padding: 8px 12px; border-radius: 8px; margin-bottom: 14px; text-align: center; }
+    .login-field { margin-bottom: 12px; }
+    .login-field label { display: block; font-size: .8rem; font-weight: 700; color: var(--teal); margin-bottom: 4px; }
+    .login-field input { width: 100%; padding: 11px 13px; border: 1.5px solid var(--line); border-radius: 10px; font-size: .92rem;
+        font-family: inherit; background: #f8fbf9; outline: none; transition: border-color .2s, box-shadow .2s; }
+    .login-field input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(15,118,110,.14); background: #fff; }
+    .login-btn { width: 100%; padding: 12px; margin-top: 4px; background: var(--ink); color: var(--lime); border: 0; border-radius: 12px;
+        font-size: .95rem; font-weight: 800; font-family: inherit; cursor: pointer; }
+    .login-btn:hover { background: var(--ink-2); }
+    .login-links { margin-top: 14px; text-align: center; font-size: .82rem; color: var(--sub); }
+    .login-links a { color: var(--teal); font-weight: 800; text-decoration: none; }
+    .login-links .forgot { display: block; margin-top: 6px; font-size: .78rem; }
+    .login-links .forgot a { color: #8aa09c; font-weight: 600; }
 
-    .hero h1 {
-        font-size: clamp(1.8rem, 3.8vw, 2.6rem);
-        line-height: 1.22;
-        letter-spacing: -0.01em;
-        position: relative;
-    }
-
-    .hero h1 .highlight {
-        color: #d9f99d;   /* 갓 난 새싹 */
-    }
-
-    .hero-desc {
-        margin: 16px 0 0;
-        font-size: 0.98rem;
-        line-height: 1.7;
-        max-width: 40ch;
-        color: rgba(250, 248, 235, 0.88);
-    }
-
-    .hero-tags {
-        margin-top: 22px;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-
-    .hero-tags span {
-        background: rgba(40, 34, 12, 0.35);
-        border: 1px solid rgba(255, 255, 255, 0.22);
-        padding: 6px 12px;
-        border-radius: 10px;
-        font-size: 0.82rem;
-        font-weight: 700;
-    }
-
-    .hero-right {
-        display: flex;
-        align-items: stretch;
-        justify-content: center;
-    }
-
-    .login-card {
-        background: #fff;
-        border: 1px solid #e0d9c7;
-        border-radius: 20px;
-        padding: 32px 28px;
-        box-shadow: 0 8px 24px rgba(60, 52, 24, 0.08);
-        width: 100%;
-        max-width: 360px;
-    }
-
-    .login-card h3 {
-        font-size: 1.1rem;
-        color: var(--forest);
-        margin-bottom: 6px;
-        text-align: center;
-    }
-
-    .login-card .login-sub {
-        font-size: 0.82rem;
-        color: var(--muted);
-        text-align: center;
-        margin-bottom: 20px;
-    }
-
-    .login-field {
-        margin-bottom: 14px;
-    }
-
-    .login-field label {
-        display: block;
-        font-size: 0.82rem;
-        font-weight: 700;
-        color: #4f5a2a;
-        margin-bottom: 5px;
-    }
-
-    .login-field input {
-        width: 100%;
-        padding: 10px 14px;
-        border: 1.5px solid #ddd6c4;
-        border-radius: 10px;
-        font-size: 0.92rem;
-        font-family: "SUIT", sans-serif;
-        background: #fcfaf2;
-        transition: border-color 0.2s, box-shadow 0.2s;
-        outline: none;
-    }
-
-    .login-field input:focus {
-        border-color: var(--forest);
-        box-shadow: 0 0 0 3px rgba(77, 97, 24, 0.12);
-        background: #fff;
-    }
-
-    .login-btn {
-        width: 100%;
-        padding: 12px;
-        background: linear-gradient(135deg, #4d6118, #6b8523);
-        color: #fff;
-        border: none;
-        border-radius: 12px;
-        font-size: 0.95rem;
-        font-weight: 800;
-        font-family: "SUIT", sans-serif;
-        cursor: pointer;
-        transition: transform 0.15s, box-shadow 0.15s;
-        box-shadow: 0 4px 14px rgba(77, 97, 24, 0.3);
-        margin-top: 4px;
-    }
-
-    .login-btn:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 6px 20px rgba(77, 97, 24, 0.4);
-    }
-
-    .login-error {
-        background: #fef2f2;
-        color: #b91c1c;
-        font-size: 0.82rem;
-        font-weight: 600;
-        padding: 8px 12px;
-        border-radius: 8px;
-        margin-bottom: 14px;
-        text-align: center;
-    }
-
-    .notice-card {
-        background: linear-gradient(180deg, #fff 0%, #fbf8ee 100%);
-        border: 1px solid #ddd4bf;
-        border-radius: 20px;
-        overflow: hidden;
-        box-shadow: 0 8px 28px rgba(60, 52, 24, 0.1);
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-    }
-    .notice-card-header {
-        background: linear-gradient(135deg, #3f4a16, #5c7420);
-        padding: 12px 16px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-    }
-    .notice-card-header h3 {
-        font-size: 0.82rem;
-        color: #fff;
-        margin: 0;
-        font-weight: 800;
-    }
-    .notice-card-more {
-        font-size: 0.68rem;
-        color: rgba(255,255,255,0.7);
-        text-decoration: none;
-        font-weight: 600;
-        transition: color 0.2s;
-        padding: 2px 8px;
-        border: 1px solid rgba(255,255,255,0.25);
-        border-radius: 10px;
-    }
-    .notice-card-more:hover { color: #fff; border-color: rgba(255,255,255,0.5); }
-    .notice-card-body { padding: 2px 0; flex: 1; }
-    .notice-card-list { list-style: none; }
-    .notice-card-item {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 7px 16px;
-        text-decoration: none;
-        color: #333;
-        transition: background 0.12s;
-        border-bottom: 1px solid #f0ebdd;
-    }
-    .notice-card-item:last-child { border-bottom: none; }
-    .notice-card-item:hover { background: #f5f1e2; }
-    .nc-dot {
-        width: 5px; height: 5px;
-        background: #84a83e;
-        border-radius: 50%;
-        flex-shrink: 0;
-    }
-    .notice-card-item.nc-is-pinned .nc-dot {
-        width: auto; height: auto;
-        background: none;
-        font-size: 0.65rem;
-        line-height: 1;
-    }
+    .notice-card { overflow: hidden; display: flex; flex-direction: column; }
+    .notice-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+    .notice-head h3 { font-size: .95rem; color: var(--ink); font-weight: 800; }
+    .notice-head a { font-size: .75rem; color: var(--teal); font-weight: 800; text-decoration: none; }
+    .notice-body { flex: 1; }
+    .notice-list { list-style: none; }
+    .notice-item { display: flex; align-items: center; gap: 10px; padding: 10px 18px; text-decoration: none; color: var(--text);
+        border-bottom: 1px solid #edf2ef; transition: background .12s; }
+    .notice-list li:last-child .notice-item { border-bottom: 0; }
+    .notice-item:hover { background: #f1f7f4; }
+    .nc-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); flex-shrink: 0; }
+    .nc-is-pinned .nc-dot { width: auto; height: auto; background: none; font-size: .7rem; line-height: 1; }
     .nc-content { flex: 1; min-width: 0; }
-    .nc-title {
-        font-size: 0.78rem;
-        font-weight: 600;
-        color: #2a2a2a;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        display: block;
+    .nc-title { display: block; font-size: .85rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .nc-cmt { color: var(--coral); font-size: .7rem; font-weight: 800; margin-left: 4px; }
+    .nc-meta { font-size: .7rem; color: #8aa09c; margin-top: 1px; }
+    .nc-date { font-size: .72rem; color: #8aa09c; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+    .notice-empty { padding: 36px 0; text-align: center; color: #8aa09c; font-size: .88rem; }
+
+    /* ══════════ 사용현황 ══════════ */
+    .site-stats { margin-top: 18px; display: grid; grid-template-columns: repeat(6, 1fr); background: var(--card);
+        border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+    .site-stat { padding: 16px 18px; border-left: 1px solid var(--line); }
+    .site-stat:first-child { border-left: 0; }
+    .site-stat .v { display: block; font-size: 1.5rem; font-weight: 800; color: var(--ink); letter-spacing: -.02em;
+        font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .site-stat .v small { font-size: .55em; font-weight: 700; color: var(--teal); margin-left: 2px; }
+    .site-stat .l { display: block; margin-top: 4px; font-size: .78rem; color: var(--sub); }
+    .site-stat.hi .v { background: linear-gradient(transparent 62%, var(--lime) 62%); display: inline-block; }
+
+    /* ══════════ 섹션 공통 ══════════ */
+    .section { margin-top: 36px; }
+    .sec-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .sec-head .eyebrow { font-size: .72rem; font-weight: 800; letter-spacing: .12em; color: var(--teal); }
+    .sec-head h2 { font-size: 1.4rem; font-weight: 800; color: var(--ink); letter-spacing: -.02em; }
+    .sec-desc { color: var(--sub); font-size: .9rem; line-height: 1.6; margin-bottom: 16px; max-width: 62ch; }
+
+    /* ── 학년별 교과목 ── */
+    .grade-list { display: grid; gap: 12px; }
+    .grade-row { display: grid; grid-template-columns: 150px 1fr; background: var(--card); border: 1px solid var(--line);
+        border-radius: 18px; overflow: hidden; }
+    .grade-tag { padding: 18px 18px; color: #fff; display: flex; flex-direction: column; justify-content: center; }
+    .grade-tag b { font-size: 1.6rem; font-weight: 800; line-height: 1; }
+    .grade-tag b small { font-size: .55em; margin-left: 2px; }
+    .grade-tag span { margin-top: 6px; font-size: .78rem; opacity: .9; font-weight: 700; }
+    .grade-1 .grade-tag { background: #2f8f5b; }
+    .grade-2 .grade-tag { background: #1f7a99; }
+    .grade-3 .grade-tag { background: #c27a12; }
+    .grade-4 .grade-tag { background: #b8452f; }
+    .chips { padding: 16px 18px; display: flex; flex-wrap: wrap; gap: 8px; align-content: center; }
+    .chip { font-size: .85rem; font-weight: 700; color: var(--text); background: #f1f6f3; border: 1px solid var(--line);
+        padding: 6px 12px; border-radius: 999px; }
+    .chip.major { background: #e6f4ee; border-color: #bfe0d0; color: #0c5a49; }
+    .chip small { font-size: .72em; font-weight: 600; color: var(--sub); margin-left: 3px; }
+    .legend { margin-top: 10px; font-size: .78rem; color: var(--sub); }
+    .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #bfe0d0; margin: 0 4px 0 0; vertical-align: -1px; }
+
+    /* ── 입구(자격증·링크) ── */
+    .gate-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .gate { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px 20px 18px; }
+    .gate.feature { background: var(--ink); color: #eaf6f2; border-color: var(--ink); }
+    .gate .tag { font-size: .7rem; font-weight: 800; letter-spacing: .08em; color: var(--teal); }
+    .gate.feature .tag { color: var(--lime); }
+    .gate h3 { margin-top: 6px; font-size: 1.1rem; font-weight: 800; color: var(--ink); }
+    .gate.feature h3 { color: #fff; }
+    .gate p { margin-top: 6px; font-size: .86rem; line-height: 1.6; color: var(--sub); flex: 1; }
+    .gate.feature p { color: rgba(234,246,242,.75); }
+    .gate a { margin-top: 12px; align-self: flex-start; font-weight: 800; font-size: .88rem; color: var(--teal); text-decoration: none; word-break: break-all; }
+    .gate.feature a { color: var(--ink); background: var(--lime); padding: 8px 14px; border-radius: 10px; }
+    .gate a:hover { text-decoration: underline; }
+    .gate.feature a:hover { text-decoration: none; filter: brightness(.95); }
+
+    /* ══════════ 반응형 ══════════ */
+    @media (max-width: 980px) {
+        .hero { grid-template-columns: 1fr; }
+        .site-stats { grid-template-columns: repeat(3, 1fr); }
+        .site-stat:nth-child(4) { border-left: 0; }
+        .site-stat:nth-child(n+4) { border-top: 1px solid var(--line); }
     }
-    .notice-card-item:hover .nc-title { color: var(--forest); }
-    .nc-cmt { color: #2d8a56; font-size: 0.65rem; font-weight: 700; margin-left: 3px; }
-    .nc-meta {
-        font-size: 0.65rem;
-        color: #aaa;
-        margin-top: 1px;
+    @media (max-width: 640px) {
+        .loop-rail { grid-template-columns: repeat(2, 1fr); }
+        .loop-node:nth-child(2)::after { content: "›"; }
+        .loop-node:nth-child(2)::after { right: -9px; }
+        .loop-node:nth-child(3)::after { display: none; }
+        .gate-grid { grid-template-columns: 1fr; }
     }
-    .nc-date {
-        font-size: 0.65rem;
-        color: #bbb;
-        flex-shrink: 0;
-        white-space: nowrap;
-    }
-    .notice-card-empty {
-        flex: 1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #bbb;
-        font-size: 0.85rem;
-        padding: 30px 0;
-    }
-
-    /* ══════════ Section Common ══════════ */
-    .section {
-        margin-top: 28px;
-        background: #fff;
-        border: 1px solid #e3dcca;
-        border-radius: 22px;
-        padding: 28px;
-        box-shadow: 0 10px 28px rgba(60, 52, 24, 0.06);
-    }
-
-    .section-header {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: 20px;
-    }
-
-    .section-icon {
-        width: 36px;
-        height: 36px;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.1rem;
-        flex-shrink: 0;
-    }
-
-    .section h2 {
-        font-size: 1.25rem;
-        color: var(--forest);
-    }
-
-    .section-desc {
-        color: var(--muted);
-        font-size: 0.9rem;
-        margin-top: -12px;
-        margin-bottom: 18px;
-    }
-
-    /* ══════════ Subject Grid ══════════ */
-    .subject-grid {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 14px;
-    }
-
-    .subject-card {
-        border: 1px solid #e0d9c7;
-        background: linear-gradient(180deg, #ffffff 0%, #fdfaf1 100%);
-        border-radius: 16px;
-        padding: 18px;
-        transition: transform 0.2s, box-shadow 0.2s;
-    }
-
-    .subject-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(60, 52, 24, 0.1);
-    }
-
-    .subject-label {
-        display: inline-block;
-        font-size: 0.72rem;
-        font-weight: 800;
-        color: #fff;
-        padding: 3px 10px;
-        border-radius: 6px;
-        margin-bottom: 10px;
-    }
-
-    .grade-1 .subject-label {
-        background: #6b9c3f;
-    }
-
-    .grade-2 .subject-label {
-        background: #3f7f9e;
-    }
-
-    .grade-3 .subject-label {
-        background: #c98a2e;
-    }
-
-    .grade-4 .subject-label {
-        background: #a8563c;
-    }
-
-    .subject-card h3 {
-        font-size: 1rem;
-        color: #41500f;
-        margin-bottom: 8px;
-    }
-
-    .subject-list {
-        list-style: none;
-        font-size: 0.85rem;
-        color: #6b6350;
-        line-height: 1.7;
-    }
-
-    .subject-list li::before {
-        content: "\2022";
-        color: var(--leaf);
-        margin-right: 6px;
-        font-weight: 700;
-    }
-
-    /* ══════════ Exam Bank ══════════ */
-    .exam-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 14px;
-    }
-
-    .exam-card {
-        border: 1px solid #e0d9c7;
-        background: linear-gradient(180deg, #fff 0%, #fdfbf3 100%);
-        border-radius: 16px;
-        padding: 20px;
-    }
-
-    .exam-card h3 {
-        font-size: 1rem;
-        color: #41500f;
-        margin-bottom: 8px;
-    }
-
-    .exam-card p {
-        color: #6b6350;
-        font-size: 0.9rem;
-        line-height: 1.6;
-    }
-
-    .year-chips {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-top: 12px;
-    }
-
-    .year-chip {
-        background: var(--mint);
-        color: var(--forest);
-        font-weight: 700;
-        font-size: 0.8rem;
-        padding: 5px 12px;
-        border-radius: 8px;
-        border: 1px solid #dcd6b8;
-    }
-
-    /* ══════════ Study Loop ══════════ */
-    .loop-flow {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 12px;
-        position: relative;
-    }
-
-    .loop-step {
-        border-radius: 16px;
-        padding: 20px 16px;
-        text-align: center;
-        position: relative;
-    }
-
-    .loop-num {
-        display: inline-flex;
-        width: 28px;
-        height: 28px;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50%;
-        font-size: 0.82rem;
-        font-weight: 800;
-        margin-bottom: 8px;
-    }
-
-    .loop-step h4 {
-        font-size: 0.95rem;
-        margin-bottom: 6px;
-    }
-
-    .loop-step p {
-        font-size: 0.82rem;
-        line-height: 1.5;
-        color: #665f4c;
-    }
-
-    .step-1 {
-        background: #f2eed9;
-    }
-
-    .step-1 .loop-num {
-        background: #6b9c3f;
-        color: #fff;
-    }
-
-    .step-2 {
-        background: #f3f0dc;
-    }
-
-    .step-2 .loop-num {
-        background: #a89a35;
-        color: #fff;
-    }
-
-    .step-3 {
-        background: #faeacf;
-    }
-
-    .step-3 .loop-num {
-        background: #c4832f;
-        color: #fff;
-    }
-
-    .step-4 {
-        background: #f7ddc9;
-    }
-
-    .step-4 .loop-num {
-        background: #ad5a3c;
-        color: #fff;
-    }
-
-    .loop-arrow {
-        position: absolute;
-        right: -18px;
-        top: 50%;
-        transform: translateY(-50%);
-        font-size: 1.2rem;
-        color: #b8ae93;
-        font-weight: 700;
-    }
-
-    .loop-cta {
-        margin-top: 20px;
-        display: flex;
-        gap: 10px;
-        flex-wrap: wrap;
-    }
-
-    .btn {
-        text-decoration: none;
-        border-radius: 12px;
-        padding: 12px 22px;
-        font-weight: 800;
-        font-size: 0.9rem;
-        transition: transform 0.15s, box-shadow 0.15s;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-    }
-
-    .btn:hover {
-        transform: translateY(-1px);
-    }
-
-    .btn-primary {
-        background: linear-gradient(135deg, #4d6118, #6b8523);
-        color: #fff;
-        box-shadow: 0 4px 14px rgba(77, 97, 24, 0.3);
-    }
-
-    .btn-primary:hover {
-        box-shadow: 0 6px 20px rgba(77, 97, 24, 0.4);
-    }
-
-    .btn-outline {
-        background: #fff;
-        border: 2px solid #cdc5aa;
-        color: var(--forest);
-    }
-
-    .btn-outline:hover {
-        background: var(--mint);
-    }
-
-    /* ══════════ Join / Links ══════════ */
-    .join-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 14px;
-    }
-
-    .join-card {
-        padding: 22px;
-        border-radius: 16px;
-        border: 1px dashed #c9c0a5;
-        background: #fbf9f1;
-        transition: background 0.2s;
-    }
-
-    .join-card:hover {
-        background: #f4f0e4;
-    }
-
-    .join-card h3 {
-        font-size: 1rem;
-        color: var(--forest);
-        margin-bottom: 6px;
-    }
-
-    .join-card p {
-        font-size: 0.88rem;
-        color: #6b6350;
-        line-height: 1.6;
-        margin-bottom: 10px;
-    }
-
-    .join-card a {
-        color: var(--forest);
-        font-weight: 700;
-        font-size: 0.88rem;
-        word-break: break-all;
-    }
-
-    /* ══════════ Responsive ══════════ */
-    @media (max-width: 920px) {
-        .hero {
-            grid-template-columns: 1fr;
-        }
-
-        .subject-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
-
-        .exam-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .loop-flow {
-            grid-template-columns: repeat(2, 1fr);
-        }
-
-        .loop-arrow {
-            display: none;
-        }
-
-        .join-grid {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    @media (max-width: 560px) {
-        /* ── Hero 모바일 ── */
-        .hero { gap: 14px; }
-        .hero-left {
-            padding: 22px 18px;
-            border-radius: 16px;
-            box-shadow: 0 8px 24px rgba(48, 42, 16, 0.25);
-            overflow: hidden;
-        }
-        .hero-left::before { width: 140px; height: 140px; right: -30px; top: -30px; }
-        .hero-left::after { width: 100px; height: 100px; left: -20px; bottom: -40px; }
-        .hero-kicker { font-size: 0.68rem; padding: 5px 10px; margin-bottom: 10px; }
-        .hero h1 { font-size: 1.25rem; line-height: 1.3; }
-        .hero-desc { font-size: 0.8rem; line-height: 1.6; margin-top: 10px; }
-        .hero-tags { margin-top: 14px; gap: 5px; }
-        .hero-tags span { font-size: 0.68rem; padding: 4px 8px; border-radius: 7px; }
-
-        /* ── 로그인/공지 카드 모바일 ── */
-        .hero-right { justify-content: stretch; }
-        .login-card {
-            border-radius: 16px;
-            padding: 22px 18px;
-            max-width: none;
-        }
-        .login-card h3 { font-size: 1rem; margin-bottom: 4px; }
-        .login-card .login-sub { font-size: 0.78rem; margin-bottom: 14px; }
-        .login-field { margin-bottom: 10px; }
-        .login-field label { font-size: 0.78rem; margin-bottom: 3px; }
-        .login-field input { padding: 9px 12px; font-size: 0.88rem; border-radius: 8px; }
-        .login-btn { padding: 10px; font-size: 0.9rem; border-radius: 10px; }
-        .notice-card { border-radius: 16px; overflow: hidden; }
-        .notice-card-header { padding: 10px 14px; }
-        .notice-card-header h3 { font-size: 0.78rem; }
-        .notice-card-item { padding: 6px 14px; gap: 8px; }
-        .nc-title {
-            font-size: 0.75rem;
-            white-space: normal;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-        }
-        .nc-content { overflow: hidden; }
-        .nc-meta { font-size: 0.62rem; }
-        .nc-date { font-size: 0.62rem; }
-
-        /* ── 섹션 공통 모바일 ── */
-        .section {
-            margin-top: 18px;
-            padding: 18px 14px;
-            border-radius: 14px;
-        }
-        .section-header { margin-bottom: 12px; gap: 8px; }
-        .section-icon { width: 30px; height: 30px; font-size: 0.95rem; border-radius: 8px; }
-        .section h2 { font-size: 1.05rem; }
-        .section-desc { font-size: 0.8rem; margin-top: -8px; margin-bottom: 14px; }
-
-        /* ── 교과목 그리드 모바일: 2열 컴팩트 ── */
-        .subject-grid {
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-        }
-        .subject-card {
-            padding: 14px 12px;
-            border-radius: 12px;
-        }
-        .subject-label { font-size: 0.65rem; padding: 2px 8px; margin-bottom: 6px; border-radius: 5px; }
-        .subject-card h3 { font-size: 0.82rem; margin-bottom: 5px; }
-        .subject-list { font-size: 0.75rem; line-height: 1.6; }
-        .subject-list li::before { margin-right: 4px; }
-
-        /* ── 학습루프 모바일: 2x2 ── */
-        .loop-flow {
-            grid-template-columns: repeat(2, 1fr);
-            gap: 8px;
-        }
-        .loop-step { padding: 14px 10px; border-radius: 12px; }
-        .loop-num { width: 24px; height: 24px; font-size: 0.75rem; margin-bottom: 6px; }
-        .loop-step h4 { font-size: 0.82rem; margin-bottom: 4px; }
-        .loop-step p { font-size: 0.72rem; line-height: 1.4; }
-
-        /* ── 참여 카드 모바일 ── */
-        .join-grid {
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-        }
-        .join-card { padding: 14px 12px; border-radius: 12px; }
-        .join-card h3 { font-size: 0.85rem; margin-bottom: 4px; }
-        .join-card p { font-size: 0.78rem; line-height: 1.5; margin-bottom: 6px; }
-        .join-card a { font-size: 0.78rem; }
-
-        /* ── CTA 버튼 모바일 ── */
-        .loop-cta { margin-top: 14px; gap: 8px; }
-        .btn { padding: 10px 16px; font-size: 0.82rem; border-radius: 10px; }
-    }
-
-    /* ── 매우 작은 화면 (360px 이하) ── */
-    @media (max-width: 360px) {
-        .hero-left { padding: 18px 14px; }
-        .hero h1 { font-size: 1.15rem; }
-        .hero-desc { font-size: 0.78rem; }
-        .subject-grid { grid-template-columns: 1fr; }
-        .join-grid { grid-template-columns: 1fr; }
+    @media (max-width: 480px) {
+        .hero { margin-top: 12px; gap: 12px; }
+        .hero-main { padding: 22px 18px 20px; border-radius: 18px; }
+        .hero-kicker { font-size: .7rem; padding: 5px 10px; }
+        .hero-main h1 { font-size: 1.32rem; margin-top: 12px; }
+        .hero-desc { font-size: .84rem; margin-top: 10px; }
+        .loop-rail { margin-top: 18px; gap: 8px; }
+        .loop-node { padding: 11px 10px; border-radius: 12px; }
+        .loop-node h4 { font-size: .86rem; }
+        .loop-node p { font-size: .72rem; }
+        .btn { padding: 11px 16px; font-size: .86rem; flex: 1; justify-content: center; }
+        .login-card { padding: 22px 16px; border-radius: 18px; }
+        .site-stats { grid-template-columns: repeat(2, 1fr); margin-top: 12px; border-radius: 14px; }
+        .site-stat { padding: 12px 14px; border-left: 0; }
+        .site-stat:nth-child(even) { border-left: 1px solid var(--line); }
+        .site-stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+        .site-stat .v { font-size: 1.25rem; }
+        .section { margin-top: 28px; }
+        .sec-head h2 { font-size: 1.18rem; }
+        .grade-row { grid-template-columns: 1fr; border-radius: 14px; }
+        .grade-tag { flex-direction: row; align-items: baseline; gap: 10px; padding: 10px 14px; }
+        .grade-tag span { margin-top: 0; }
+        .grade-tag b { font-size: 1.15rem; }
+        .chips { padding: 12px 14px; gap: 6px; }
+        .chip { font-size: .8rem; padding: 5px 10px; }
+        .gate { padding: 16px; border-radius: 14px; }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="wrap">
+<div class="wrap home">
 
-    <!-- ══════════ Hero ══════════ -->
+    <!-- ══════════ Hero: 정체성 + 학습 루프 + 로그인/공지 ══════════ -->
     <section class="hero">
-        <article class="hero-left fade-up">
+        <article class="hero-main fade-up">
             <span class="hero-kicker">한국방송통신대학교 농학과 학습동아리</span>
-            <h1>
-                쪽집게 정리 + 기출 반복 + 오답노트로 장학생을 만드는 <span class="highlight">한울회 A<sup style="color:#f4a340;font-weight:900;font-size:0.75em;">+</sup></span>
-            </h1>
-            <p class="hero-desc">
-                농학과 교과목의 내용 이해를 바탕으로 체계적인 문제풀이와
-                오답노트를 활용하여 시험 대비를 도와주는
-                웹 기반 학습 시스템입니다. (회원 Only)
-            </p>
-            <div class="hero-tags">
-                <span>대상 : 한울회 회원</span>
-                <span>핵심 : 반복 풀이</span>
-                <span>핵심 : 오답 추적</span>
+            <h1>쪽집게 정리 + 기출 반복 + 오답노트로 장학생을 만드는 <em>한울회 A<sup>+</sup></em></h1>
+            <p class="hero-desc">농학과 교과목의 내용 이해를 바탕으로 체계적인 문제풀이와 오답노트를 활용하여 시험 대비를 도와주는 웹 기반 학습 시스템입니다. (회원 Only)</p>
+
+            <div class="loop-rail">
+                <div class="loop-node"><span class="n">1</span><h4>기출 풀이</h4><p>연도·과목을 골라 25문항을 풉니다.</p></div>
+                <div class="loop-node"><span class="n">2</span><h4>즉시 채점</h4><p>제출 즉시 정답과 점수를 확인합니다.</p></div>
+                <div class="loop-node"><span class="n">3</span><h4>오답 저장</h4><p>틀린 문제가 오답노트에 자동 누적됩니다.</p></div>
+                <div class="loop-node"><span class="n">4</span><h4>오답 재풀이</h4><p>오답만 다시 풀어 약점을 없앱니다.</p></div>
             </div>
+            <div class="loop-return">틀린 문제가 없어질 때까지 반복</div>
+
+            <div class="hero-cta">
+                {% if user.is_authenticated %}
+                <a class="btn btn-lime" href="{% url 'main:mypage' %}">내 학습 시작하기 &rarr;</a>
+                <a class="btn btn-ghost" href="{% url 'gisa:certification_list' %}">식물보호기사반</a>
+                {% else %}
+                <a class="btn btn-lime" href="{% url 'accounts:user_login' %}" onclick="var lc=document.getElementById('login-card'),nc=document.getElementById('notice-card');if(lc){event.preventDefault();lc.style.display='';if(nc)nc.style.display='none';document.getElementById('id_username').focus();lc.scrollIntoView({behavior:'smooth',block:'center'});}">로그인하고 시작하기 &rarr;</a>
+                <a class="btn btn-ghost" href="{% url 'accounts:user_signup' %}">회원가입</a>
+                {% endif %}
+            </div>
+            <p class="hero-who">대상 : 한울회 회원 &nbsp;·&nbsp; 핵심 : 반복 풀이 &nbsp;·&nbsp; 핵심 : 오답 추적</p>
         </article>
 
-        <aside class="hero-right fade-up delay-1">
+        <aside class="hero-side fade-up delay-1">
             {% if not user.is_authenticated %}
             <div class="login-card" id="login-card" style="{% if not login_error %}display:none;{% endif %}">
                 <h3>로그인</h3>
@@ -821,24 +260,22 @@
                     </div>
                     <button type="submit" class="login-btn">로그인</button>
                 </form>
-                <div style="margin-top:14px; text-align:center; font-size:0.82rem; color:#64748b;">
-                    아직 계정이 없으신가요? <a href="{% url 'accounts:user_signup' %}" style="color:#4d6118; font-weight:700; text-decoration:none;">회원가입</a>
-                </div>
-                <div style="margin-top:6px; text-align:center; font-size:0.78rem;">
-                    <a href="{% url 'accounts:password_reset' %}" style="color:#94a3b8; text-decoration:none;">비밀번호를 잊으셨나요?</a>
+                <div class="login-links">
+                    아직 계정이 없으신가요? <a href="{% url 'accounts:user_signup' %}">회원가입</a>
+                    <span class="forgot"><a href="{% url 'accounts:password_reset' %}">비밀번호를 잊으셨나요?</a></span>
                 </div>
             </div>
             {% endif %}
             <div class="notice-card" id="notice-card"{% if login_error %} style="display:none;"{% endif %}>
-                <div class="notice-card-header">
+                <div class="notice-head">
                     <h3>공지사항</h3>
-                    <a href="{% url 'bbs:notice_list' %}" class="notice-card-more">전체보기 →</a>
+                    <a href="{% url 'bbs:notice_list' %}">전체보기 &rarr;</a>
                 </div>
-                <div class="notice-card-body">
+                <div class="notice-body">
                 {% if latest_notices %}
-                <ul class="notice-card-list">
+                <ul class="notice-list">
                     {% for notice in latest_notices %}
-                    <li><a {% if user.is_authenticated %}href="{% url 'bbs:notice_detail' notice.pk %}"{% else %}href="#" onclick="alert('로그인이 필요합니다.'); return false;"{% endif %} class="notice-card-item{% if notice.is_pinned %} nc-is-pinned{% endif %}">
+                    <li><a {% if user.is_authenticated %}href="{% url 'bbs:notice_detail' notice.pk %}"{% else %}href="#" onclick="alert('로그인이 필요합니다.'); return false;"{% endif %} class="notice-item{% if notice.is_pinned %} nc-is-pinned{% endif %}">
                         <span class="nc-dot">{% if notice.is_pinned %}📌{% endif %}</span>
                         <div class="nc-content">
                             <span class="nc-title">{{ notice.title }}{% if notice.comments.count %}<span class="nc-cmt">[{{ notice.comments.count }}]</span>{% endif %}</span>
@@ -849,7 +286,7 @@
                     {% endfor %}
                 </ul>
                 {% else %}
-                <div class="notice-card-empty">등록된 공지가 없습니다.</div>
+                <div class="notice-empty">등록된 공지가 없습니다.</div>
                 {% endif %}
                 </div>
             </div>
@@ -859,7 +296,7 @@
     <!-- ══════════ 전체 사용현황 — 누적, 10분 캐시 (main.views._site_totals) ══════════ -->
     <div class="site-stats fade-up delay-1">
         <div class="site-stat"><span class="v">{{ totals.users|intcomma }}<small>명</small></span><span class="l">활동 회원</span></div>
-        <div class="site-stat"><span class="v">{{ totals.solved|intcomma }}<small>개</small></span><span class="l">푼 문제</span></div>
+        <div class="site-stat"><span class="v hi">{{ totals.solved|intcomma }}<small>개</small></span><span class="l">푼 문제</span></div>
         <div class="site-stat"><span class="v">{% if totals.rate != None %}{{ totals.rate }}<small>%</small>{% else %}-{% endif %}</span><span class="l">정답률</span></div>
         <div class="site-stat"><span class="v">{{ totals.sessions|intcomma }}<small>회</small></span><span class="l">응시 세션</span></div>
         <div class="site-stat"><span class="v">{{ totals.study|intcomma }}<small>회</small></span><span class="l">학습모드</span></div>
@@ -868,125 +305,65 @@
 
     <!-- ══════════ 학년별 교과목 ══════════ -->
     <section id="subjects" class="section fade-up">
-        <div class="section-header">
-            <h2>학년별 교과목 운영</h2>
-        </div>
-        <p class="section-desc">각 교과목은 학년별로 구분해서 운영합니다. 학년-과목 매핑에 따라 문제풀이 화면이 자동 분기됩니다.</p>
+        <div class="sec-head"><span class="eyebrow">SUBJECTS</span><h2>학년별 교과목 운영</h2></div>
+        <p class="sec-desc">각 교과목은 학년별로 구분해서 운영합니다. 학년-과목 매핑에 따라 문제풀이 화면이 자동 분기됩니다.</p>
 
-        <div class="subject-grid">
-            <div class="subject-card grade-1">
-                <span class="subject-label">1학년 2학기</span>
-                <h3>기초 교양 + 전공 입문</h3>
-                <ul class="subject-list">
-                    <li>재배학원론 <small>(전공)</small></li>
-                    <li>축산학 <small>(전공)</small></li>
-                    <li>생물과학 <small>(전공)</small></li>
-                    <li>심리학에게묻다 <small>(교양)</small></li>
-                    <li>인간과과학 <small>(교양)</small></li>
-                    <li>인간과교육 <small>(교양)</small></li>
-                </ul>
+        <div class="grade-list">
+            <div class="grade-row grade-1">
+                <div class="grade-tag"><b>1<small>학년</small></b><span>2학기 · 기초 교양 + 전공 입문</span></div>
+                <div class="chips">
+                    <span class="chip major">재배학원론<small>전공</small></span>
+                    <span class="chip major">축산학<small>전공</small></span>
+                    <span class="chip major">생물과학<small>전공</small></span>
+                    <span class="chip">심리학에게묻다<small>교양</small></span>
+                    <span class="chip">인간과과학<small>교양</small></span>
+                    <span class="chip">인간과교육<small>교양</small></span>
+                </div>
             </div>
-            <div class="subject-card grade-2">
-                <span class="subject-label">2학년 2학기</span>
-                <h3>전공 기초</h3>
-                <ul class="subject-list">
-                    <li>재배식물생리학 <small>(전공)</small></li>
-                    <li>가축사양학 <small>(전공)</small></li>
-                    <li>반려동물학 <small>(전공)</small></li>
-                    <li>생활속의경제 <small>(교양)</small></li>
-                    <li>철학의이해 <small>(교양)</small></li>
-                    <li>취미와예술 <small>(교양)</small></li>
-                </ul>
+            <div class="grade-row grade-2">
+                <div class="grade-tag"><b>2<small>학년</small></b><span>2학기 · 전공 기초</span></div>
+                <div class="chips">
+                    <span class="chip major">재배식물생리학<small>전공</small></span>
+                    <span class="chip major">가축사양학<small>전공</small></span>
+                    <span class="chip major">반려동물학<small>전공</small></span>
+                    <span class="chip">생활속의경제<small>교양</small></span>
+                    <span class="chip">철학의이해<small>교양</small></span>
+                    <span class="chip">취미와예술<small>교양</small></span>
+                </div>
             </div>
-            <div class="subject-card grade-3">
-                <span class="subject-label">3학년 2학기</span>
-                <h3>전공 심화</h3>
-                <ul class="subject-list">
-                    <li>식용작물학1 <small>(전공)</small></li>
-                    <li>원예작물학1 <small>(전공)</small></li>
-                    <li>생물통계학 <small>(전공)</small></li>
-                    <li>환경친화형농업 <small>(전공)</small></li>
-                    <li>생활원예 <small>(전공)</small></li>
-                    <li>인간과교육 <small>(교양)</small></li>
-                </ul>
+            <div class="grade-row grade-3">
+                <div class="grade-tag"><b>3<small>학년</small></b><span>2학기 · 전공 심화</span></div>
+                <div class="chips">
+                    <span class="chip major">식용작물학1<small>전공</small></span>
+                    <span class="chip major">원예작물학1<small>전공</small></span>
+                    <span class="chip major">생물통계학<small>전공</small></span>
+                    <span class="chip major">환경친화형농업<small>전공</small></span>
+                    <span class="chip major">생활원예<small>전공</small></span>
+                    <span class="chip">인간과교육<small>교양</small></span>
+                </div>
             </div>
-            <div class="subject-card grade-4">
-                <span class="subject-label">4학년 2학기</span>
-                <h3>실전 대비</h3>
-                <ul class="subject-list">
-                    <li>잡초방제학 <small>(전공)</small></li>
-                    <li>식물분류학 <small>(전공)</small></li>
-                    <li>농업경영학 <small>(전공)</small></li>
-                    <li>농축산식품이용학 <small>(전공)</small></li>
-                    <li>푸드마케팅 <small>(전공)</small></li>
-                    <li>생활과건강 <small>(교양)</small></li>
-                </ul>
+            <div class="grade-row grade-4">
+                <div class="grade-tag"><b>4<small>학년</small></b><span>2학기 · 실전 대비</span></div>
+                <div class="chips">
+                    <span class="chip major">잡초방제학<small>전공</small></span>
+                    <span class="chip major">식물분류학<small>전공</small></span>
+                    <span class="chip major">농업경영학<small>전공</small></span>
+                    <span class="chip major">농축산식품이용학<small>전공</small></span>
+                    <span class="chip major">푸드마케팅<small>전공</small></span>
+                    <span class="chip">생활과건강<small>교양</small></span>
+                </div>
             </div>
         </div>
+        <p class="legend"><i></i>초록 칩은 전공 과목, 흰 칩은 교양 과목입니다.</p>
     </section>
 
-
-    <!-- ══════════ 학습 루프 ══════════ -->
-    <section id="study-loop" class="section fade-up">
-        <div class="section-header">
-            <div class="section-icon" style="background:#f9e7cf;">
-                <span style="font-size:1.1rem;">&#8634;</span>
-            </div>
-            <h2>핵심 학습 루프</h2>
-        </div>
-        <p class="section-desc">예상(기출) 문제 풀이 &rarr; 채점 &rarr; 오답 저장 &rarr; 오답 재풀이 순환을 반복하며 약점을 줄여갑니다.</p>
-
-        <div class="loop-flow">
-            <div class="loop-step step-1">
-                <span class="loop-num">1</span>
-                <span class="loop-arrow">&rarr;</span>
-                <h4>예상(기출) 문제 풀이</h4>
-                <p>연도/과목을 선택하고 25문항을 풉니다.</p>
-            </div>
-            <div class="loop-step step-2">
-                <span class="loop-num">2</span>
-                <span class="loop-arrow">&rarr;</span>
-                <h4>즉시 채점</h4>
-                <p>제출 즉시 정답 비교, 점수를 확인합니다.</p>
-            </div>
-            <div class="loop-step step-3">
-                <span class="loop-num">3</span>
-                <span class="loop-arrow">&rarr;</span>
-                <h4>오답 저장</h4>
-                <p>틀린 문제가 개인 오답노트에 자동 누적됩니다.</p>
-            </div>
-            <div class="loop-step step-4">
-                <span class="loop-num">4</span>
-                <h4>재풀이 / 완료</h4>
-                <p>오답만 다시 풀어 약점을 완전히 해소합니다.</p>
-            </div>
-        </div>
-
-    </section>
-
-    <!-- ══════════ 참여 링크 ══════════ -->
+    <!-- ══════════ 스터디 참여 / 자격증 입구 ══════════ -->
     <section id="join" class="section fade-up">
-        <div class="section-header">
-            <div class="section-icon" style="background:#e6ecd2;">
-                <span style="font-size:1.1rem;">&#9733;</span>
-            </div>
-            <h2>스터디 참여</h2>
-        </div>
+        <div class="sec-head"><span class="eyebrow">JOIN</span><h2>스터디 참여</h2></div>
 
-        <div class="join-grid">
-            <div class="join-card">
-                <h3>농학과 홈페이지</h3>
-                <p>한국방송통신대학교 농학과 공식 사이트에서 학과 정보와 공지를 확인하세요.</p>
-                <a href="https://agri.knou.ac.kr/agri/index.do" target="_blank" rel="noopener">agri.knou.ac.kr
-                    &rarr;</a>
-            </div>
-            <div class="join-card">
-                <h3>한울회 스터디 그룹</h3>
-                <p>다음 카페에서 한울회 스터디 일정, 자료 공유, 질의응답에 참여하세요.</p>
-                <a href="https://cafe.daum.net/hwhstudy" target="_blank" rel="noopener">cafe.daum.net/hwhstudy
-                    &rarr;</a>
-            </div>
-            <div class="join-card">
+        <div class="gate-grid">
+            <div class="gate feature">
+                <span class="tag">CERTIFICATION</span>
                 <h3>식물보호기사반</h3>
                 <p>식물보호기사 필기시험 기출문제 학습, 모의고사, 오답노트를 제공합니다.</p>
                 {% if user.is_authenticated %}
@@ -995,7 +372,8 @@
                 <a href="{% url 'accounts:user_login' %}?next={% url 'gisa:certification_list' %}">로그인 후 이용 &rarr;</a>
                 {% endif %}
             </div>
-            <div class="join-card">
+            <div class="gate feature">
+                <span class="tag">CERTIFICATION</span>
                 <h3>나무의사반</h3>
                 <p>나무의사 시험 대비 학습시스템으로 체계적인 시험 준비를 지원합니다.</p>
                 {% if user.is_authenticated %}
@@ -1003,6 +381,18 @@
                 {% else %}
                 <a href="{% url 'accounts:user_login' %}?next=/">로그인 후 이용 &rarr;</a>
                 {% endif %}
+            </div>
+            <div class="gate">
+                <span class="tag">DEPARTMENT</span>
+                <h3>농학과 홈페이지</h3>
+                <p>한국방송통신대학교 농학과 공식 사이트에서 학과 정보와 공지를 확인하세요.</p>
+                <a href="https://agri.knou.ac.kr/agri/index.do" target="_blank" rel="noopener">agri.knou.ac.kr &rarr;</a>
+            </div>
+            <div class="gate">
+                <span class="tag">COMMUNITY</span>
+                <h3>한울회 스터디 그룹</h3>
+                <p>다음 카페에서 한울회 스터디 일정, 자료 공유, 질의응답에 참여하세요.</p>
+                <a href="https://cafe.daum.net/hwhstudy" target="_blank" rel="noopener">cafe.daum.net/hwhstudy &rarr;</a>
             </div>
         </div>
     </section>
