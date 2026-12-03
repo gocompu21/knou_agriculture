@@ -58,6 +58,45 @@ def build_results(attempts):
     return results
 
 
+STUDY_MODE_TAB = "studymode:"  # SubjectViewLog.tab 앞머리 — 뒤에 연도를 붙인다
+
+
+def _log_study_mode(request, subject, year):
+    """방송대 학습모드 진입을 SubjectViewLog 에 한 줄 남긴다.
+
+    학습모드는 답을 눌러도 서버에 아무것도 보내지 않아(채점은 화면 JS 가 한다)
+    사용현황 표에서 이 화면만 쓴 회원은 '푼 문제 0' 으로 보였다. Attempt 로
+    남기면 오답노트·정답률에 섞이므로, 마이그레이션 없이 조회 기록에
+    tab='studymode:<연도>' 로 적는다. 같은 회원·과목·연도를 1분 안에 다시
+    열면(새로 고침) 건너뛴다. 실패해도 화면은 그대로 띄운다.
+    """
+    try:
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from main.models import SubjectViewLog
+
+        tab = f"{STUDY_MODE_TAB}{year}"[:20]
+        recent = SubjectViewLog.objects.filter(
+            user=request.user, subject=subject, tab=tab,
+            viewed_at__gte=timezone.now() - timedelta(minutes=1),
+        ).exists()
+        if recent:
+            return
+        ip = request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[0].strip() \
+            or request.META.get("REMOTE_ADDR")
+        SubjectViewLog.objects.create(
+            subject=subject,
+            user=request.user,
+            tab=tab,
+            ip=ip or None,
+            user_agent=request.META.get("HTTP_USER_AGENT", "")[:300],
+        )
+    except Exception:
+        pass
+
+
 @login_required
 def study_mode(request, subject_id, year):
     subject = get_object_or_404(Subject, pk=subject_id)
@@ -67,6 +106,7 @@ def study_mode(request, subject_id, year):
     if not questions.exists():
         return redirect("main:subject_detail", pk=subject_id)
     from_tab = request.GET.get("from", "study")
+    _log_study_mode(request, subject, year)
     return render(
         request,
         "exam/study_mode.html",

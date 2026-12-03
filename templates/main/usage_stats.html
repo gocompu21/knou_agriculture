@@ -50,7 +50,7 @@
     /* 표 */
     .tbl-wrap { overflow-x: auto; background: #fff; border: 1px solid #e0ece0;
         border-radius: 10px; }
-    .u-table { border-collapse: collapse; width: 100%; min-width: 1080px; }
+    .u-table { border-collapse: collapse; width: 100%; min-width: 1140px; }
     .u-table thead { background: #f6faf3; }
     .u-table th { padding: 11px 12px; font-size: 0.76rem; font-weight: 700;
         color: #6b8a72; border-bottom: 2px solid #e0ece0; white-space: nowrap;
@@ -76,6 +76,7 @@
         font-size: 0.74rem; font-weight: 600; white-space: nowrap; }
     .u-strong { font-weight: 700; color: #1b4332; }
     .dash { color: #ccd6cd; }
+    .u-sm { margin-left: 4px; color: #8a9a90; font-size: 0.74rem; font-weight: 400; }
     .u-rate { font-weight: 700; }
     .r-hi { color: #1b6b3a; }
     .r-mid { color: #a1651a; }
@@ -147,8 +148,10 @@
             <div class="sum-l">정답률</div></div>
         <div class="sum-cell"><b class="sum-v">{{ total.sessions }}</b>
             <div class="sum-l">응시 세션</div></div>
-        <div class="sum-cell"><b class="sum-v">{{ total.study }}</b>
+        <div class="sum-cell"><b class="sum-v">{{ total.study }}{% if total.studymode %}<small class="u-sm">+{{ total.studymode }}회</small>{% endif %}</b>
             <div class="sum-l">학습모드</div></div>
+        <div class="sum-cell"><b class="sum-v">{{ total.views }}</b>
+            <div class="sum-l">페이지 조회</div></div>
         <div class="sum-cell"><b class="sum-v">{{ total.login }}</b>
             <div class="sum-l">로그인</div></div>
     </div>
@@ -163,15 +166,16 @@
                     <th data-t="num">푼 문제</th>
                     {% if not app %}<th class="l plain">방송대 · 기사</th>{% endif %}
                     <th data-t="num">정답률</th>
-                    <th data-t="num">학습</th>
+                    <th data-t="num" title="학습모드로 넘긴 문항 수(기사). 회색 'N회'는 방송대 학습모드에 들어간 횟수 — 방송대 학습모드는 문항별 기록이 남지 않아 진입만 센다(같은 시험 1분 안 재진입은 한 번)">학습</th>
                     <th data-t="num">기출</th>
                     <th data-t="num">모의</th>
                     <th data-t="num">오답</th>
                     <th data-t="num">세션</th>
                     {% if app != "knou" %}<th data-t="num">진도기록</th>{% endif %}
                     <th data-t="num">자료</th>
-                    <th data-t="num">로그인</th>
-                    <th data-t="num">최근</th>
+                    <th data-t="num" title="과목 페이지(방송대 SubjectViewLog){% if not app %} + {% endif %}{% if app != 'knou' %}자격증 페이지(기사 CertificationViewLog){% endif %} 진입 수. 페이지를 열 때 한 번 세고, 페이지 안에서 탭을 바꾸는 것은 세지 않는다. 방송대 학습모드 진입은 '학습' 칸에 따로 센다">조회</th>
+                    <th data-t="num" title="로그인 이벤트 수. 세션이 14일 유지되므로 그동안 다시 들어와도 늘지 않는다">로그인</th>
+                    <th data-t="num" title="기간 안 마지막 활동 — 풀이·진도기록·페이지 조회·자료 열람·로그인 중 가장 늦은 시각">최근</th>
                 </tr>
             </thead>
             <tbody>
@@ -185,13 +189,14 @@
                         {% if r.knou %}<i class="u-bar" style="width:{% widthratio r.knou max_solved 100 %}px" title="방송대 {{ r.knou }}"></i>{% endif %}{% if r.gisa %}<i class="u-bar g" style="width:{% widthratio r.gisa max_solved 100 %}px" title="기사 {{ r.gisa }}"></i>{% endif %}
                     </td>{% endif %}
                     <td data-v="{{ r.rate|default:0 }}">{% if r.rate != None %}<span class="u-rate {% if r.rate >= 70 %}r-hi{% elif r.rate >= 40 %}r-mid{% else %}r-lo{% endif %}">{{ r.rate }}%</span>{% else %}<span class="dash">-</span>{% endif %}</td>
-                    <td>{% if r.study %}{{ r.study }}{% else %}<span class="dash">-</span>{% endif %}</td>
+                    <td data-v="{{ r.study|add:r.studymode }}">{% if r.study %}{{ r.study }}{% endif %}{% if r.studymode %}<span class="u-sm" title="방송대 학습모드 {{ r.studymode }}회 진입">{{ r.studymode }}회</span>{% endif %}{% if not r.study and not r.studymode %}<span class="dash">-</span>{% endif %}</td>
                     <td>{% if r.exam %}{{ r.exam }}{% else %}<span class="dash">-</span>{% endif %}</td>
                     <td>{% if r.mock %}{{ r.mock }}{% else %}<span class="dash">-</span>{% endif %}</td>
                     <td>{% if r.wrong %}{{ r.wrong }}{% else %}<span class="dash">-</span>{% endif %}</td>
                     <td>{% if r.sessions %}{{ r.sessions }}{% else %}<span class="dash">-</span>{% endif %}</td>
                     {% if app != "knou" %}<td>{% if r.studylog %}{{ r.studylog }}{% else %}<span class="dash">-</span>{% endif %}</td>{% endif %}
                     <td>{% if r.pdf %}{{ r.pdf }}{% else %}<span class="dash">-</span>{% endif %}</td>
+                    <td>{% if r.views %}{{ r.views }}{% else %}<span class="dash">-</span>{% endif %}</td>
                     <td>{% if r.login %}{{ r.login }}{% else %}<span class="dash">-</span>{% endif %}</td>
                     <td data-v="{{ r.last|date:'U'|default:0 }}">{% if r.last %}{{ r.last|date:"m.d H:i" }}{% else %}<span class="dash">-</span>{% endif %}</td>
                 </tr>

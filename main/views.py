@@ -2570,7 +2570,7 @@ def usage_stats(request):
     from django.utils import timezone as _tz
     from accounts.models import UserProfile
     from gisa.models import GisaStudyLog
-    from .models import MaterialOpenLog
+    from .models import MaterialOpenLog, SubjectViewLog
 
     period = request.GET.get("period", "7d")
     start, end, label = _usage_range(
@@ -2649,11 +2649,39 @@ def usage_stats(request):
     ):
         bump(r["user_id"], "login", r["n"])
 
+    # 페이지 조회 — 과목(방송대)·자격증(기사) 상세 페이지 진입 수.
+    # 풀이 0 인 회원 대부분이 실제로는 쪽집게 노트를 읽고 있었다(2026-12 조사).
+    # 방송대 학습모드 진입(tab='studymode:<연도>')은 조회가 아니라 '학습' 칸에
+    # 따로 센다 — 학습모드는 답을 눌러도 서버에 남는 게 없어 이 기록뿐이다.
+    from gisa.models import CertificationViewLog
+    from exam.views import STUDY_MODE_TAB
+    if app != "gisa":
+        sv = span(SubjectViewLog.objects.all(), "viewed_at")
+        for r in sv.exclude(tab__startswith=STUDY_MODE_TAB).values(
+            "user_id"
+        ).annotate(n=Count("id")):
+            bump(r["user_id"], "views", r["n"])
+        for r in sv.filter(tab__startswith=STUDY_MODE_TAB).values(
+            "user_id"
+        ).annotate(n=Count("id")):
+            bump(r["user_id"], "studymode", r["n"])
+    if app != "knou":
+        for r in span(CertificationViewLog.objects.all(), "viewed_at").values(
+            "user_id"
+        ).annotate(n=Count("id")):
+            bump(r["user_id"], "views", r["n"])
+
     # 마지막 활동 시각 (기간 안에서)
+    # 로그인은 14일 세션이 유지되는 동안 다시 생기지 않는다 — 기간 전에 로그인한
+    # 회원은 자료·노트만 봐도 '최근'이 비었다. 그래서 조회·자료 열람도 넣는다.
     last = {}
     act_models = [(m, "created_at") for m, _ in sources]
     if app != "knou":
         act_models.append((GisaStudyLog, "created_at"))
+        act_models.append((CertificationViewLog, "viewed_at"))
+    if app != "gisa":
+        act_models.append((SubjectViewLog, "viewed_at"))
+    act_models.append((MaterialOpenLog, "opened_at"))
     act_models.append((LoginLog, "logged_in_at"))
     for model, field in act_models:
         for r in span(model.objects.all(), field).values("user_id").annotate(
@@ -2674,7 +2702,8 @@ def usage_stats(request):
         # 앱을 골랐으면 그 앱을 실제로 푼 회원만 남긴다 — 로그인 기록은
         # 앱을 가리지 않으므로, 그냥 두면 방송대를 골라도 로그인만 한
         # 회원까지 표에 남아 활동 회원 수가 부풀려진다.
-        if app and not solved:
+        # 방송대 학습모드는 문항 기록이 없으니 진입 기록이 있으면 공부한 것으로 본다.
+        if app and not solved and not (app == "knou" and a.get("studymode")):
             continue
         rows.append({
             "pk": u.pk,
@@ -2687,6 +2716,8 @@ def usage_stats(request):
             "knou": a.get("knou", 0),
             "gisa": a.get("gisa", 0),
             "study": a.get("study", 0),
+            "studymode": a.get("studymode", 0),
+            "views": a.get("views", 0),
             "exam": a.get("exam", 0),
             "mock": a.get("mock", 0),
             "wrong": a.get("wrong_retry", 0),
@@ -2696,12 +2727,13 @@ def usage_stats(request):
             "login": a.get("login", 0),
             "last": last.get(u.pk),
         })
-    rows.sort(key=lambda r: (-r["solved"], -r["sessions"]))
+    rows.sort(key=lambda r: (-r["solved"], -r["sessions"], -r["studymode"], -r["views"]))
 
     total = {
         k: sum(r[k] for r in rows)
         for k in ("solved", "correct", "knou", "gisa", "study", "exam",
-                  "mock", "wrong", "sessions", "studylog", "pdf", "login")
+                  "mock", "wrong", "sessions", "studylog", "pdf", "login",
+                  "studymode", "views")
     }
     total["users"] = len(rows)
     total["rate"] = (
