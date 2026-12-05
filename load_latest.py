@@ -23,23 +23,27 @@ updated_count = 0
 
 for item in data:
     subject = Subject.objects.get(name=item["subject_name"])
+    defaults = {
+        "text": item["text"],
+        "choice_1": item["choice_1"],
+        "choice_2": item["choice_2"],
+        "choice_3": item["choice_3"],
+        "choice_4": item["choice_4"],
+        "answer": item["answer"],
+        "explanation": item.get("explanation", ""),
+        "choice_1_exp": item.get("choice_1_exp", ""),
+        "choice_2_exp": item.get("choice_2_exp", ""),
+        "choice_3_exp": item.get("choice_3_exp", ""),
+        "choice_4_exp": item.get("choice_4_exp", ""),
+    }
+    # 등록자는 JSON 에 있을 때만 넣는다(없는 JSON 으로 다시 올려도 기존 등록자를 지우지 않게)
+    if "created_by_name" in item:
+        defaults["created_by_name"] = item["created_by_name"]
     _, created = Question.objects.update_or_create(
         subject=subject,
         year=item["year"],
         number=item["number"],
-        defaults={
-            "text": item["text"],
-            "choice_1": item["choice_1"],
-            "choice_2": item["choice_2"],
-            "choice_3": item["choice_3"],
-            "choice_4": item["choice_4"],
-            "answer": item["answer"],
-            "explanation": item.get("explanation", ""),
-            "choice_1_exp": item.get("choice_1_exp", ""),
-            "choice_2_exp": item.get("choice_2_exp", ""),
-            "choice_3_exp": item.get("choice_3_exp", ""),
-            "choice_4_exp": item.get("choice_4_exp", ""),
-        },
+        defaults=defaults,
     )
     if created:
         created_count += 1
