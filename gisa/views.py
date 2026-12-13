@@ -367,10 +367,11 @@ def certification_list(request):
 
     2026-11-28 대표님 지시: 스태프가 아닌 회원은 "식물보호 및 나무의사반에
     가입해 주시기 바랍니다." 안내만 본다(헤더 단추·홈 '기사반 입장'은 alert,
-    주소를 직접 친 경우는 여기서 안내 화면). 반 소속을 적는 칸이 아직 없어
-    스태프 여부로만 가른다.
+    주소를 직접 친 경우는 여기서 안내 화면).
+    2026-12-13: 회원관리의 '자격반' 토글(UserProfile.is_cert_class)이 켜진 회원도 들어온다.
     """
-    if not request.user.is_staff:
+    from accounts.models import can_enter_gisa
+    if not can_enter_gisa(request.user):
         return render(request, "gisa/join_required.html", status=403)
     certifications = Certification.objects.annotate(
         exam_count=Count("gisaexam", distinct=True),

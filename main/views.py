@@ -2521,6 +2521,7 @@ def member_manage(request):
         m.receive_email = prof.receive_email if prof else True
         m.password_changed_at = prof.password_changed_at if prof else None
         m.cohort = prof.cohort if prof else None
+        m.is_cert_class = prof.is_cert_class if prof else False
 
     newest_cohort = max((m.cohort for m in members if m.cohort), default=None)
     for m in members:
@@ -2923,7 +2924,7 @@ def restore_stats_api(request):
 def member_toggle(request, pk):
     target_user = get_object_or_404(User, pk=pk)
     field = request.POST.get("field", "")
-    if field not in ("is_staff", "is_active", "receive_email"):
+    if field not in ("is_staff", "is_active", "receive_email", "is_cert_class"):
         return JsonResponse({"error": "invalid field"}, status=400)
     if field in ("is_staff", "is_active") and target_user == request.user:
         return JsonResponse({"error": "자기 자신의 권한은 변경할 수 없습니다."}, status=400)
@@ -2933,6 +2934,12 @@ def member_toggle(request, pk):
         profile.receive_email = not profile.receive_email
         profile.save(update_fields=["receive_email"])
         return JsonResponse({"ok": True, "field": field, "value": profile.receive_email})
+    if field == "is_cert_class":
+        from accounts.models import UserProfile
+        profile, _ = UserProfile.objects.get_or_create(user=target_user)
+        profile.is_cert_class = not profile.is_cert_class
+        profile.save(update_fields=["is_cert_class"])
+        return JsonResponse({"ok": True, "field": field, "value": profile.is_cert_class})
     new_val = not getattr(target_user, field)
     setattr(target_user, field, new_val)
     target_user.save(update_fields=[field])

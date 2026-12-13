@@ -16,6 +16,8 @@ class UserProfile(models.Model):
     receive_email = models.BooleanField("이메일 수신", default=True)
     password_changed_at = models.DateTimeField("비밀번호 변경 시각", null=True, blank=True)
     cohort = models.IntegerField("기수", null=True, blank=True, db_index=True)
+    # 자격반(식물보호·나무의사반) 회원 — 켜져 있으면 스태프가 아니어도 기사(산업) 메뉴에 들어간다
+    is_cert_class = models.BooleanField("자격반", default=False)
     is_approved = models.BooleanField("관리자 승인", default=False)
     approved_at = models.DateTimeField("승인 시각", null=True, blank=True)
     approved_by = models.ForeignKey(
@@ -33,6 +35,15 @@ class UserProfile(models.Model):
 
     def __str__(self):
         return f"{self.user.username} 프로필"
+
+
+def can_enter_gisa(user):
+    """기사(산업) 메뉴 출입: 스태프이거나 회원관리에서 자격반으로 표시된 회원."""
+    if not user.is_authenticated:
+        return False
+    if user.is_staff:
+        return True
+    return UserProfile.objects.filter(user=user, is_cert_class=True).exists()
 
 
 class LoginLog(models.Model):

@@ -398,6 +398,7 @@
                 <th class="sortable" data-sort="text">최종작업</th>
                 <th class="sortable" data-sort="text">작업시간</th>
                 <th class="sortable" data-sort="num">이메일</th>
+                <th class="sortable" data-sort="num">자격반</th>
                 <th class="sortable" data-sort="num">스태프</th>
                 <th class="sortable" data-sort="num">활성</th>
                 <th>삭제</th>
@@ -428,6 +429,13 @@
                             class="toggle-btn {% if m.receive_email %}on{% else %}off{% endif %}"
                             data-pk="{{ m.pk }}" data-field="receive_email"
                             onclick="toggleMember(this)">
+                    </button>
+                </td>
+                <td class="td-toggle" data-v="{{ m.is_cert_class|yesno:'1,0' }}">
+                    <button type="button"
+                            class="toggle-btn {% if m.is_cert_class %}on{% else %}off{% endif %}"
+                            data-pk="{{ m.pk }}" data-field="is_cert_class"
+                            onclick="toggleMember(this)" title="켜면 기사(산업) 메뉴에 들어갈 수 있습니다">
                     </button>
                 </td>
                 <td class="td-toggle" data-v="{{ m.is_staff|yesno:'1,0' }}">
@@ -470,6 +478,14 @@
                         <button type="button"
                                 class="toggle-btn {% if m.receive_email %}on{% else %}off{% endif %}"
                                 data-pk="{{ m.pk }}" data-field="receive_email"
+                                onclick="toggleMember(this)">
+                        </button>
+                    </div>
+                    <div class="m-card-toggle-label">
+                        자격반
+                        <button type="button"
+                                class="toggle-btn {% if m.is_cert_class %}on{% else %}off{% endif %}"
+                                data-pk="{{ m.pk }}" data-field="is_cert_class"
                                 onclick="toggleMember(this)">
                         </button>
                     </div>
@@ -638,7 +654,7 @@ function editCohort(cell) {
 function toggleMember(btn) {
     var pk = btn.dataset.pk;
     var field = btn.dataset.field;
-    var labels = {'is_staff': '스태프 권한', 'is_active': '활성 상태', 'receive_email': '이메일 수신'};
+    var labels = {'is_staff': '스태프 권한', 'is_active': '활성 상태', 'receive_email': '이메일 수신', 'is_cert_class': '자격반'};
     var label = labels[field] || field;
     var current = btn.classList.contains('on');
     var action = current ? '해제' : '부여';
