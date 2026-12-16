@@ -355,13 +355,59 @@ def mypage(request):
             "fav_data": fav_data,
             "favorite_ids": list(favorite_ids),
             "subjects_by_grade": subjects_by_grade,
-            # 아래 '시험복원현황' 머리의 총 문항수(목록은 restore_stats_api 로 불러온다)
-            "restore_total": (
-                Question.objects.filter(year__gte=2020).count()
-                + GisaQuestion.objects.filter(exam__exam_type="최신").count()
-            ),
+            **_restore_by_subject(),
         },
     )
+
+
+def _restore_by_subject():
+    """마이페이지 아래 '시험복원현황' — 복원 문항(방송대 2020년 이후 + 기사 '최신')을 과목별로 묶는다.
+
+    2026-12-16 대표님: 처음엔 복원통계처럼 등록일·과목·올린이 한 줄씩 늘어놓았는데
+    "과목별로 정리해 — 학년, 과목, 복원자, 개수". 과목마다 복원자별 문항수를 모으고
+    학년 → 과목 이름 순(기사 과목은 맨 뒤)으로 놓는다.
+    """
+    groups = {}
+
+    def bucket(key, **init):
+        g = groups.get(key)
+        if g is None:
+            g = groups[key] = {"total": 0, "years": {}, "people": {}, "last": None, **init}
+        return g
+
+    def add(g, year, name, cnt, last):
+        g["total"] += cnt
+        g["years"][year] = g["years"].get(year, 0) + cnt
+        name = name or "미확인"
+        g["people"][name] = g["people"].get(name, 0) + cnt
+        if last and (g["last"] is None or last > g["last"]):
+            g["last"] = last
+
+    for r in (
+        Question.objects.filter(year__gte=2020)
+        .values("subject_id", "subject__name", "subject__grade", "year", "created_by_name")
+        .annotate(cnt=Count("pk"), last=Max("created_at"))
+    ):
+        g = bucket(("k", r["subject_id"]), name=r["subject__name"], order=r["subject__grade"] or 9,
+                   label=f"{r['subject__grade']}학년", subject_id=r["subject_id"])
+        add(g, r["year"], r["created_by_name"], r["cnt"], r["last"])
+
+    for r in (
+        GisaQuestion.objects.filter(exam__exam_type="최신")
+        .values("exam__certification__name", "subject_id", "subject__name", "exam__year", "created_by_name")
+        .annotate(cnt=Count("pk"), last=Max("created_at"))
+    ):
+        g = bucket(("g", r["subject_id"]), name=r["subject__name"], order=10,
+                   label=r["exam__certification__name"], subject_id=None)
+        add(g, r["exam__year"], r["created_by_name"], r["cnt"], r["last"])
+
+    rows = []
+    for g in groups.values():
+        g["years"] = sorted(g["years"].items(), reverse=True)
+        g["people"] = sorted(g["people"].items(), key=lambda kv: (-kv[1], kv[0]))
+        rows.append(g)
+    rows.sort(key=lambda g: (g["order"], g["label"], g["name"]))
+    return {"restore_rows": rows, "restore_total": sum(g["total"] for g in rows)}
 
 
 @login_required
@@ -2847,12 +2893,9 @@ def restore_stats(request):
 
 
 @login_required
+@user_passes_test(staff_required)
 def restore_stats_api(request):
-    """복원통계 API: 페이지네이션된 JSON 반환.
-
-    2026-12-16: 마이페이지 아래 '시험복원현황'에서도 쓰므로 로그인한 회원 누구나 읽는다
-    (등록일·과목·문항수·올린이 이름뿐이다).
-    """
+    """복원통계 API: 페이지네이션된 JSON 반환"""
     page = int(request.GET.get("page", 1))
     per_page = 20
 
