@@ -230,6 +230,49 @@
         border-color: #2c5f2d;
     }
 
+    /* ══════════ 시험복원현황 ══════════ */
+    .restore-section { margin-top: 48px; }
+    .restore-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 12px;
+    }
+    .restore-head h2 { font-size: 1.15rem; color: var(--forest); margin: 0; }
+    .restore-head span { font-size: 0.82rem; color: #888; font-weight: 600; }
+    .restore-list {
+        background: #fff;
+        border: 1px solid #e3ece3;
+        border-radius: 14px;
+        overflow: hidden;
+    }
+    .rs-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 16px;
+        border-bottom: 1px solid #f2f5f2;
+        font-size: 0.86rem;
+    }
+    .rs-row:last-child { border-bottom: none; }
+    .rs-date { color: #999; font-size: 0.78rem; white-space: nowrap; width: 76px; flex-shrink: 0; }
+    .rs-subj { flex: 1; color: #333; min-width: 0; }
+    .rs-count { font-weight: 700; color: #1565c0; white-space: nowrap; }
+    .rs-name { font-weight: 600; color: #1b4332; white-space: nowrap; width: 64px; text-align: right; flex-shrink: 0; }
+    .restore-more {
+        display: block;
+        margin: 12px auto 0;
+        padding: 7px 22px;
+        border: 1px solid #b8d6b8;
+        background: #fff;
+        color: #2c5f2d;
+        border-radius: 18px;
+        font-size: 0.82rem;
+        cursor: pointer;
+    }
+    .restore-more[hidden] { display: none; }
+    .restore-msg { text-align: center; color: #999; padding: 24px 0; font-size: 0.85rem; }
+
     /* ══════════ Responsive ══════════ */
     @media (max-width: 560px) {
         .fav-grid {
@@ -294,6 +337,17 @@
         </div>
         {% endfor %}
     </div>
+
+    <section class="restore-section fade-up">
+        <div class="restore-head">
+            <h2>시험복원현황</h2>
+            <span>총 {{ restore_total }}문항</span>
+        </div>
+        <div class="restore-list" id="restore-list">
+            <div class="restore-msg" id="restore-msg">불러오는 중...</div>
+        </div>
+        <button type="button" class="restore-more" id="restore-more" hidden>더 보기</button>
+    </section>
 </div>
 {% endblock %}
 
@@ -351,5 +405,51 @@
             }
         });
     }
+
+    /* 시험복원현황: 관리 메뉴 '복원통계'와 같은 API 를 20건씩 불러온다 */
+    (function () {
+        var list = document.getElementById('restore-list');
+        var msg = document.getElementById('restore-msg');
+        var more = document.getElementById('restore-more');
+        var page = 1;
+
+        function cell(cls, text) {
+            var el = document.createElement('span');
+            el.className = cls;
+            el.textContent = text;
+            return el;
+        }
+
+        function load() {
+            more.disabled = true;
+            fetch('{% url "main:restore_stats_api" %}?page=' + page)
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (msg) { msg.remove(); msg = null; }
+                if (page === 1 && data.rows.length === 0) {
+                    list.innerHTML = '<div class="restore-msg">등록된 복원 문항이 없습니다.</div>';
+                }
+                data.rows.forEach(function (r) {
+                    var row = document.createElement('div');
+                    row.className = 'rs-row';
+                    row.appendChild(cell('rs-date', r.reg_date));
+                    row.appendChild(cell('rs-subj', r.subject));
+                    row.appendChild(cell('rs-count', r.count + '문항'));
+                    row.appendChild(cell('rs-name', r.name));
+                    list.appendChild(row);
+                });
+                more.hidden = !data.has_next;
+                more.disabled = false;
+                page++;
+            })
+            .catch(function () {
+                if (msg) msg.textContent = '불러오지 못했습니다.';
+                more.disabled = false;
+            });
+        }
+
+        more.addEventListener('click', load);
+        load();
+    })();
 </script>
 {% endblock %}
