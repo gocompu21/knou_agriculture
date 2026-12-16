@@ -266,7 +266,7 @@
     .rs-grade { color: #777; white-space: nowrap; font-size: 0.8rem; }
     .rs-subj { font-weight: 600; color: #333; }
     .rs-subj a { color: inherit; text-decoration: none; }
-    .rs-subj small { display: block; font-weight: 400; color: #999; font-size: 0.74rem; }
+    .rs-sum { font-weight: 700; color: #1565c0; margin-left: 4px; }
     .rs-name { color: #1b4332; white-space: nowrap; }
     .restore-table .rs-num { text-align: right; font-weight: 700; color: #1565c0; white-space: nowrap; }
     .restore-table .rs-yr { text-align: right; color: #333; white-space: nowrap; }
@@ -347,14 +347,14 @@
 
     <section class="restore-section fade-up">
         <div class="restore-head">
-            <h2>시험복원현황</h2>
+            <h2>최신 기출복원 현황</h2>
             <span>총 {{ restore_total }}문항</span>
         </div>
         {% if restore_rows %}
         <div class="restore-scroll">
         <table class="restore-table">
             <thead>
-                <tr><th>학년</th><th>과목</th><th>복원자</th>{% for y in restore_years %}<th class="rs-num">{{ y }}</th>{% endfor %}<th class="rs-num">계</th></tr>
+                <tr><th>학년</th><th>과목</th><th>복원자</th>{% for y in restore_years %}<th class="rs-num">{{ y }}</th>{% endfor %}</tr>
             </thead>
             {% for g in restore_rows %}
             <tbody>
@@ -362,11 +362,10 @@
                 <tr>
                     {% if forloop.first %}
                     <td class="rs-grade" rowspan="{{ g.people|length }}">{{ g.label }}</td>
-                    <td class="rs-subj" rowspan="{{ g.people|length }}">{% if g.subject_id %}<a href="{% url 'main:subject_detail' g.subject_id %}">{{ g.name }}</a>{% else %}{{ g.name }}{% endif %}{% if g.people|length > 1 %}<small>계 {{ g.total }}</small>{% endif %}</td>
+                    <td class="rs-subj" rowspan="{{ g.people|length }}">{% if g.subject_id %}<a href="{% url 'main:subject_detail' g.subject_id %}">{{ g.name }}</a>{% else %}{{ g.name }}{% endif %} <span class="rs-sum">{{ g.total }} 문제</span></td>
                     {% endif %}
                     <td class="rs-name">{{ p.name }}</td>
                     {% for n in p.cells %}<td class="rs-yr">{% if n %}{{ n }}{% else %}<span class="rs-zero">-</span>{% endif %}</td>{% endfor %}
-                    <td class="rs-num">{{ p.total }}</td>
                 </tr>
                 {% endfor %}
             </tbody>
