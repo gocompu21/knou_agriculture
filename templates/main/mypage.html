@@ -365,7 +365,7 @@
                     <td class="rs-grade" rowspan="{{ g.people|length }}">{{ g.label }}</td>
                     <td class="rs-subj" rowspan="{{ g.people|length }}">{% if g.subject_id %}<a href="{% url 'main:subject_detail' g.subject_id %}">{{ g.name }}</a>{% else %}{{ g.name }}{% endif %} <span class="rs-sum">{{ g.total }} 문제</span></td>
                     {% endif %}
-                    <td class="rs-name">{{ p.name }}{% if p.cohort %} <span class="rs-cohort">({{ p.cohort }}기)</span>{% endif %}</td>
+                    <td class="rs-name">{{ p.name }}{% if p.cohort %} <span class="rs-cohort">({{ p.cohort }})</span>{% endif %}</td>
                     {% for n in p.cells %}<td class="rs-yr">{% if n %}{{ n }}{% else %}<span class="rs-zero">-</span>{% endif %}</td>{% endfor %}
                 </tr>
                 {% endfor %}

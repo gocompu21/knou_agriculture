@@ -360,6 +360,10 @@ def mypage(request):
     )
 
 
+# 최신 기출복원 현황에서 기수 대신 '튜터'로 적는 분들(2026-12-16 대표님 지시)
+RESTORE_TUTORS = {"김상현", "박상민", "윤유미"}
+
+
 def _restore_by_subject():
     """마이페이지 아래 '시험복원현황' — 복원 문항(방송대 2020년 이후 + 기사 '최신')을 과목별로 묶는다.
 
@@ -410,8 +414,10 @@ def _restore_by_subject():
                 cohorts.setdefault(key, set()).add(coh)
 
     def cohort_of(name):
+        if name in RESTORE_TUTORS:
+            return "튜터"
         s = cohorts.get(name)
-        return next(iter(s)) if s and len(s) == 1 else None
+        return f"{next(iter(s))}기" if s and len(s) == 1 else None
 
     years = sorted(all_years, reverse=True)
     rows = []
