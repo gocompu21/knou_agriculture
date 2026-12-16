@@ -414,10 +414,11 @@ def _restore_by_subject():
                 cohorts.setdefault(key, set()).add(coh)
 
     def cohort_of(name):
-        if name in RESTORE_TUTORS:
-            return "튜터"
         s = cohorts.get(name)
-        return f"{next(iter(s))}기" if s and len(s) == 1 else None
+        coh = f"{next(iter(s))}기" if s and len(s) == 1 else None
+        if name in RESTORE_TUTORS:  # 튜터는 "튜터-33기"
+            return f"튜터-{coh}" if coh else "튜터"
+        return coh
 
     years = sorted(all_years, reverse=True)
     rows = []
