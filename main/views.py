@@ -366,48 +366,57 @@ def _restore_by_subject():
     2026-12-16 대표님: 처음엔 복원통계처럼 등록일·과목·올린이 한 줄씩 늘어놓았는데
     "과목별로 정리해 — 학년, 과목, 복원자, 개수". 과목마다 복원자별 문항수를 모으고
     학년 → 과목 이름 순(기사 과목은 맨 뒤)으로 놓는다.
+    이어서 "최근일은 필요없음(년도별 갯수)" — 복원자 줄마다 연도 칸(최근 연도가 왼쪽)을 둔다.
     """
     groups = {}
+    all_years = set()
 
-    def bucket(key, **init):
+    def add(key, year, person, cnt, **init):
         g = groups.get(key)
         if g is None:
-            g = groups[key] = {"total": 0, "years": {}, "people": {}, "last": None, **init}
-        return g
-
-    def add(g, year, name, cnt, last):
+            g = groups[key] = {"total": 0, "people": {}, **init}
         g["total"] += cnt
-        g["years"][year] = g["years"].get(year, 0) + cnt
-        name = name or "미확인"
-        g["people"][name] = g["people"].get(name, 0) + cnt
-        if last and (g["last"] is None or last > g["last"]):
-            g["last"] = last
+        per = g["people"].setdefault(person or "미확인", {})
+        per[year] = per.get(year, 0) + cnt
+        all_years.add(year)
 
     for r in (
         Question.objects.filter(year__gte=2020)
         .values("subject_id", "subject__name", "subject__grade", "year", "created_by_name")
-        .annotate(cnt=Count("pk"), last=Max("created_at"))
+        .annotate(cnt=Count("pk"))
     ):
-        g = bucket(("k", r["subject_id"]), name=r["subject__name"], order=r["subject__grade"] or 9,
-                   label=f"{r['subject__grade']}학년", subject_id=r["subject_id"])
-        add(g, r["year"], r["created_by_name"], r["cnt"], r["last"])
+        add(("k", r["subject_id"]), r["year"], r["created_by_name"], r["cnt"],
+            name=r["subject__name"], order=r["subject__grade"] or 9,
+            label=f"{r['subject__grade']}학년", subject_id=r["subject_id"])
 
     for r in (
         GisaQuestion.objects.filter(exam__exam_type="최신")
         .values("exam__certification__name", "subject_id", "subject__name", "exam__year", "created_by_name")
-        .annotate(cnt=Count("pk"), last=Max("created_at"))
+        .annotate(cnt=Count("pk"))
     ):
-        g = bucket(("g", r["subject_id"]), name=r["subject__name"], order=10,
-                   label=r["exam__certification__name"], subject_id=None)
-        add(g, r["exam__year"], r["created_by_name"], r["cnt"], r["last"])
+        add(("g", r["subject_id"]), r["exam__year"], r["created_by_name"], r["cnt"],
+            name=r["subject__name"], order=10,
+            label=r["exam__certification__name"], subject_id=None)
 
+    years = sorted(all_years, reverse=True)
     rows = []
     for g in groups.values():
-        g["years"] = sorted(g["years"].items(), reverse=True)
-        g["people"] = sorted(g["people"].items(), key=lambda kv: (-kv[1], kv[0]))
+        people = []
+        for name, per in g["people"].items():
+            people.append({
+                "name": name,
+                "cells": [per.get(y, 0) for y in years],
+                "total": sum(per.values()),
+            })
+        people.sort(key=lambda p: (-p["total"], p["name"]))
+        g["people"] = people
         rows.append(g)
     rows.sort(key=lambda g: (g["order"], g["label"], g["name"]))
-    return {"restore_rows": rows, "restore_total": sum(g["total"] for g in rows)}
+    return {
+        "restore_rows": rows,
+        "restore_years": years,
+        "restore_total": sum(g["total"] for g in rows),
+    }
 
 
 @login_required

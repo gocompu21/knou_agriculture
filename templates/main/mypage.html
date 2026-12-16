@@ -269,6 +269,12 @@
     .rs-subj small { display: block; font-weight: 400; color: #999; font-size: 0.74rem; }
     .rs-name { color: #1b4332; white-space: nowrap; }
     .restore-table .rs-num { text-align: right; font-weight: 700; color: #1565c0; white-space: nowrap; }
+    .restore-table .rs-yr { text-align: right; color: #333; white-space: nowrap; }
+    .rs-zero { color: #ccc; }
+    /* 연도 칸이 늘면 휴대폰에서 표가 넘치므로 가로로 밀어 본다 */
+    .restore-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .restore-scroll .restore-table { min-width: 100%; }
+    .restore-table .rs-subj { white-space: nowrap; }
     @media (max-width: 560px) {
         .restore-table th, .restore-table td { padding: 7px 8px; }
     }
@@ -345,9 +351,10 @@
             <span>총 {{ restore_total }}문항</span>
         </div>
         {% if restore_rows %}
+        <div class="restore-scroll">
         <table class="restore-table">
             <thead>
-                <tr><th>학년</th><th>과목</th><th>복원자</th><th class="rs-num">개수</th></tr>
+                <tr><th>학년</th><th>과목</th><th>복원자</th>{% for y in restore_years %}<th class="rs-num">{{ y }}</th>{% endfor %}<th class="rs-num">계</th></tr>
             </thead>
             {% for g in restore_rows %}
             <tbody>
@@ -357,13 +364,15 @@
                     <td class="rs-grade" rowspan="{{ g.people|length }}">{{ g.label }}</td>
                     <td class="rs-subj" rowspan="{{ g.people|length }}">{% if g.subject_id %}<a href="{% url 'main:subject_detail' g.subject_id %}">{{ g.name }}</a>{% else %}{{ g.name }}{% endif %}{% if g.people|length > 1 %}<small>계 {{ g.total }}</small>{% endif %}</td>
                     {% endif %}
-                    <td class="rs-name">{{ p.0 }}</td>
-                    <td class="rs-num">{{ p.1 }}</td>
+                    <td class="rs-name">{{ p.name }}</td>
+                    {% for n in p.cells %}<td class="rs-yr">{% if n %}{{ n }}{% else %}<span class="rs-zero">-</span>{% endif %}</td>{% endfor %}
+                    <td class="rs-num">{{ p.total }}</td>
                 </tr>
                 {% endfor %}
             </tbody>
             {% endfor %}
         </table>
+        </div>
         {% else %}
         <div class="restore-msg">등록된 복원 문항이 없습니다.</div>
         {% endif %}
