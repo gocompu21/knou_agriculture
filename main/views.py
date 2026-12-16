@@ -398,6 +398,21 @@ def _restore_by_subject():
             name=r["subject__name"], order=10,
             label=r["exam__certification__name"], subject_id=None)
 
+    # 복원자 이름 옆 기수 — created_by_name 은 글자(이름 또는 아이디)라 회원과 이어 찾는다.
+    # 같은 이름이 서로 다른 기수에 있으면 어느 쪽인지 모르니 붙이지 않는다.
+    from accounts.models import UserProfile
+    cohorts = {}
+    for first, last, uname, coh in UserProfile.objects.filter(cohort__isnull=False).values_list(
+        "user__first_name", "user__last_name", "user__username", "cohort"
+    ):
+        for key in {first, f"{first} {last}".strip(), uname}:
+            if key:
+                cohorts.setdefault(key, set()).add(coh)
+
+    def cohort_of(name):
+        s = cohorts.get(name)
+        return next(iter(s)) if s and len(s) == 1 else None
+
     years = sorted(all_years, reverse=True)
     rows = []
     for g in groups.values():
@@ -405,6 +420,7 @@ def _restore_by_subject():
         for name, per in g["people"].items():
             people.append({
                 "name": name,
+                "cohort": cohort_of(name),
                 "cells": [per.get(y, 0) for y in years],
                 "total": sum(per.values()),
             })
